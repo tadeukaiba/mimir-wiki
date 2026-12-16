@@ -16,15 +16,14 @@ Design do Mimir (`mimir-wiki`, MCP de memória open source) + `kaiba-auth` (OAut
 
 ## Em Andamento
 
-- [x] Design aprovado (2026-12-16)
-- [x] Task 1: scaffold do repositório `mimir-wiki`
-
-## Falta Implementar
-
-- [x] Plano de implementação escrito
-- [ ] Etapa 1: spike de OAuth com claude.ai/mobile/Duet (risco: issue anthropics/claude-code#46140)
-- [ ] Etapas 2–6 da seção 12 do design
+- [x] Tasks 1–5, 7–14 do plano concluídas (200 testes verdes); Task 6 e 15 com código pronto
+- [ ] Task 6 (deploy + spike claude.ai): falta `auth-setup` do Tadeu, Coolify, Traefik (`kaiba-auth/deploy/mcp-kaibatech.yml`)
+- [ ] Task 15: repo privado `kaiba-vault` criado e vault inicial no ar no GitHub; falta deploy, deploy key, envs, acceptance
+- [ ] Task 16 (conteúdo real) e Task 17 (README, npm publish) não iniciadas
+- [ ] Revisão final do branch (self-review) não feita
 
 ## Contexto para Próxima Sessão
 
-Docs, plano e este STATUS foram movidos de `kaiba-vault/` para `mimir-wiki/` (Task 1). A pasta `kaiba-vault` vai virar o clone local do repositório privado do vault. O código vai em `~/repositories/apps/mimir-wiki` (público) e `~/repositories/apps/kaiba-auth`. Ação do Tadeu pendente para mais tarde: `npm login` com a conta `tadeukaiba` para publicar o `mimir-wiki`. `kaiba-auth` é privado.
+Ledger completo com todas as decisões: `.superpowers/sdd/2026-12-16-mimir-wiki/progress.md` (git-ignored).
+Deploy: publicar portas só no gateway (`172.18.0.1:18080:8080`, `172.18.0.1:18090:8090`) e setar `AUTH_TRUST_PROXY`/`MIMIR_TRUST_PROXY=172.16.0.0/12`.
+O container gera a deploy key em `/data/ssh` no 1º boot e imprime a chave pública no log; adicionar no `kaiba-vault` com escrita.
