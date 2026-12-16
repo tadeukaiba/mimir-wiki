@@ -27,7 +27,8 @@ function supersededSuffix(cfg: VaultConfig): RegExp {
 
 function multiset(hits: CredentialHit[]): Map<string, number> {
   const m = new Map<string, number>();
-  for (const h of hits) m.set(`${h.kind}:${h.excerpt}`, (m.get(`${h.kind}:${h.excerpt}`) ?? 0) + 1);
+  for (const h of hits)
+    m.set(`${h.kind}:${h.fingerprint}`, (m.get(`${h.kind}:${h.fingerprint}`) ?? 0) + 1);
   return m;
 }
 
@@ -35,7 +36,7 @@ function newCredentials(before: string | null, after: string): CredentialHit[] {
   const had = multiset(scanCredentials(before ?? ''));
   const out: CredentialHit[] = [];
   for (const h of scanCredentials(after)) {
-    const k = `${h.kind}:${h.excerpt}`;
+    const k = `${h.kind}:${h.fingerprint}`;
     const n = had.get(k) ?? 0;
     if (n > 0) had.set(k, n - 1);
     else out.push(h);

@@ -1,4 +1,9 @@
-export type CredentialHit = { kind: string; excerpt: string };
+import { createHash } from 'node:crypto';
+
+/** `excerpt` is masked for messages; `fingerprint` identifies the full value for comparisons. */
+export type CredentialHit = { kind: string; excerpt: string; fingerprint: string };
+
+const fp = (s: string) => createHash('sha256').update(s).digest('hex');
 
 const PATTERNS: { kind: string; re: RegExp }[] = [
   { kind: 'aws', re: /\bAKIA[0-9A-Z]{16}\b/g },
@@ -49,11 +54,13 @@ const mask = (s: string) => `${s.slice(0, 4)}…`;
 export function scanCredentials(text: string): CredentialHit[] {
   const hits: CredentialHit[] = [];
   for (const { kind, re } of PATTERNS) {
-    for (const m of text.matchAll(re)) hits.push({ kind, excerpt: mask(m[0]) });
+    for (const m of text.matchAll(re))
+      hits.push({ kind, excerpt: mask(m[0]), fingerprint: fp(m[0]) });
   }
   for (const m of text.matchAll(CARD_CANDIDATE)) {
     const digits = m[0].replace(/[ -]/g, '');
-    if (looksLikeCard(digits) && luhn(digits)) hits.push({ kind: 'card', excerpt: mask(digits) });
+    if (looksLikeCard(digits) && luhn(digits))
+      hits.push({ kind: 'card', excerpt: mask(digits), fingerprint: fp(digits) });
   }
   return hits;
 }

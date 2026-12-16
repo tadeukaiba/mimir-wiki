@@ -2,6 +2,10 @@ import matter from 'gray-matter';
 
 export type ParsedNote = { data: Record<string, unknown>; body: string; malformed?: boolean };
 
+const refuse = (): never => {
+  throw new Error('Only YAML frontmatter is supported');
+};
+
 export function normalizeEol(text: string): string {
   return text.replace(/\r\n?/g, '\n');
 }
@@ -10,8 +14,10 @@ export function normalizeEol(text: string): string {
 export function parseNote(text: string): ParsedNote {
   const src = normalizeEol(text);
   try {
-    // Passing an options object disables gray-matter's shared cache.
-    const parsed = matter(src, {});
+    // Only YAML. gray-matter would otherwise eval `---js` / `---javascript` frontmatter, and
+    // passing an options object also disables its shared cache.
+    if (/^---[ \t]*[^\s-]/.test(src)) return { data: {}, body: src, malformed: true };
+    const parsed = matter(src, { language: 'yaml', engines: { js: refuse, javascript: refuse } });
     const data =
       parsed.data && typeof parsed.data === 'object'
         ? (parsed.data as Record<string, unknown>)

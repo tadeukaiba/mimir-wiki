@@ -319,3 +319,25 @@ describe('markdown', () => {
     ]);
   });
 });
+
+test('JavaScript frontmatter is never evaluated', () => {
+  const g = globalThis as { __mimirPwned?: number };
+  const n = parseNote('---js\n(globalThis.__mimirPwned = 1, { title: "x" })\n---\nbody');
+  expect(g.__mimirPwned).toBeUndefined();
+  expect(n.data).toEqual({});
+  const m = parseNote('---javascript\n(globalThis.__mimirPwned = 2, {})\n---\nbody');
+  expect(g.__mimirPwned).toBeUndefined();
+  expect(m.malformed).toBe(true);
+});
+
+test('a new credential sharing its first chars with an old one is still detected', () => {
+  expect(
+    codeOf({
+      actor: 'agent',
+      op: 'write',
+      path: 'inbox.md',
+      before: INBOX + '- senha: hunter22\n',
+      after: INBOX + '- senha: hunter99\n',
+    }),
+  ).toBe('CREDENTIAL_DETECTED');
+});
