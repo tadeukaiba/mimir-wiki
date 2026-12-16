@@ -224,3 +224,20 @@ test('unauthenticated floods are limited per IP before reaching the verifier', a
   expect(codes.slice(0, 4)).toEqual([401, 401, 401, 401]);
   expect(codes.slice(4)).toEqual([429, 429]);
 });
+
+test('header spelling variants of one valid token share a bucket', async () => {
+  const t = 'a'.repeat(32);
+  const a = await createHttpApp(
+    baseConfig({ auth: 'token', token: t, rateLimitPerMin: 2 }),
+    {},
+    quiet,
+  );
+  const codes: number[] = [];
+  for (const h of [`Bearer ${t}`, `bearer ${t}`, `BEARER ${t}`]) {
+    codes.push(
+      (await request(a).post('/vault').set('Accept', ACCEPT).set('Authorization', h).send(pingCall))
+        .status,
+    );
+  }
+  expect(codes).toEqual([200, 200, 429]);
+});

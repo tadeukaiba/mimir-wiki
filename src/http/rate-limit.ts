@@ -1,12 +1,15 @@
-import { createHash } from 'node:crypto';
 import type { Request, RequestHandler } from 'express';
 
 export const byIp = (req: Request) => `ip:${req.ip}`;
-/** Only use after the auth guard: keys on the (now verified) bearer token. */
-export const byVerifiedToken = (req: Request) =>
-  `tok:${createHash('sha256')
-    .update(req.headers.authorization ?? '')
-    .digest('hex')}`;
+/**
+ * Only use after the auth guard. Keys on the verified identity, never on raw header bytes
+ * (spelling variants of one token must share a bucket): the OAuth client, or the single
+ * static token.
+ */
+export const byVerifiedToken = (req: Request) => {
+  const auth = (req as Request & { auth?: { clientId?: string } }).auth;
+  return auth ? `client:${auth.clientId ?? ''}` : 'static-token';
+};
 
 const MAX_KEYS = 10_000;
 
