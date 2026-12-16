@@ -236,3 +236,20 @@ describe('Vault', () => {
     expect(commits()).toBe(before);
   });
 });
+
+test('vault role files can never be moved, and a move destination must satisfy its own rules', async () => {
+  for (const p of [
+    'tarefas.md',
+    'contexto-aprovado.md',
+    'log.md',
+    'index.md',
+    'inbox.md',
+    'SCHEMA.md',
+  ]) {
+    expect(await code(vault.move(p, '_lixeira', 's')), p).toBe('PROTECTED_FILE');
+  }
+  writeFileSync(join(dir, 'ai/rascunhos/solto.md'), 'sem frontmatter\n');
+  expect(await code(vault.move('ai/rascunhos/solto.md', 'wiki/projetos/solto.md', 's'))).toBe(
+    'MISSING_FRONTMATTER',
+  );
+});

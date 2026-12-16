@@ -91,6 +91,14 @@ export function checkWrite(input: WriteInput, cfg: VaultConfig): void {
   const after = normalizeEol(input.after);
   const role = roleOf(path, cfg);
 
+  const FILE_ROLES = ['schema', 'index', 'log', 'inbox', 'tasks', 'approvedContext'];
+  if (op === 'move' && FILE_ROLES.includes(role)) {
+    throw new RuleViolation(
+      'PROTECTED_FILE',
+      `${path} is a vault file and cannot be moved or renamed.`,
+    );
+  }
+
   if (role === 'log' && actor !== 'server') {
     throw new RuleViolation(
       'LOG_SERVER_ONLY',

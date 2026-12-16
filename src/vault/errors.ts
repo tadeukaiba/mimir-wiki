@@ -13,7 +13,8 @@ export type RuleCode =
   | 'LOG_SERVER_ONLY'
   | 'CREDENTIAL_DETECTED'
   | 'EDIT_NOT_UNIQUE'
-  | 'SECTION_NOT_FOUND';
+  | 'SECTION_NOT_FOUND'
+  | 'PROTECTED_FILE';
 
 /** A write or read refused by a vault rule. The message is meant for the agent to act on. */
 export class RuleViolation extends Error {

@@ -12,6 +12,8 @@ import { checkWrite, removedInboxItems, type WriteOp } from './rules.js';
 import { formatTask, parseTasks, type Task } from './tasks.js';
 import type { VaultConfig } from './types.js';
 import { Mutex } from './mutex.js';
+import { lint, type LintReport } from './lint.js';
+import { search, type SearchHit, type SearchQuery } from './search.js';
 
 export type WriteResult = { path: string; commit: string };
 export type ReadResult = {
@@ -312,8 +314,11 @@ export class Vault {
       if (existsSync(resolveInVault(this.root, dest))) {
         throw new RuleViolation('ALREADY_EXISTS', `${dest} already exists`);
       }
-      if (roleOf(dest, this.cfg) === 'log')
-        throw new RuleViolation('LOG_SERVER_ONLY', `${dest} is server-only`);
+      // The destination is a new file: it must satisfy the rules of where it lands.
+      checkWrite(
+        { op: 'write', path: dest, before: null, after: content, actor: 'agent' },
+        this.cfg,
+      );
       const absDest = resolveInVault(this.root, dest);
       await mkdir(dirname(absDest), { recursive: true });
       await rename(resolveInVault(this.root, src), absDest);
@@ -325,6 +330,14 @@ export class Vault {
       ]);
       return { path: dest, commit };
     });
+  }
+
+  search(q: SearchQuery): Promise<SearchHit[]> {
+    return search(this.root, this.cfg, q);
+  }
+
+  lint(): Promise<LintReport> {
+    return lint(this.root, this.cfg, this.now(), this.tz);
   }
 
   async listTasks(opts: { dueBefore?: string; includeDone?: boolean } = {}): Promise<Task[]> {
