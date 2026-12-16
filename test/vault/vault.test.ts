@@ -253,3 +253,13 @@ test('vault role files can never be moved, and a move destination must satisfy i
     'MISSING_FRONTMATTER',
   );
 });
+
+test('dot-dot paths that stay inside are judged by their real location', async () => {
+  await vault.write('raw/2026-12-16-site.md', '---\ntrust: untrusted\n---\nx\n', 's');
+  const [n] = await vault.read(['wiki/../raw/2026-12-16-site.md']);
+  expect(n.trust).toBe('untrusted');
+  expect(n.path).toBe('raw/2026-12-16-site.md');
+  await vault.write('raw/fonte-x.md', '---\ntrust: user\n---\nx\n', 's');
+  expect(await code(vault.move('wiki/../raw/fonte-x.md', '_lixeira', 's'))).toBe('RAW_IMMUTABLE');
+  expect(await code(vault.move('wiki/./../tarefas.md', '_lixeira', 's'))).toBe('PROTECTED_FILE');
+});

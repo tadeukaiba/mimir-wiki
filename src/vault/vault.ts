@@ -7,7 +7,14 @@ import { loadVaultConfig } from './config.js';
 import { RuleViolation } from './errors.js';
 import { GitSync } from './git.js';
 import { normalizeEol, parseNote } from './markdown.js';
-import { isDated, normalizeRel, resolveInVault, roleOf, validateName } from './paths.js';
+import {
+  canonicalRel,
+  isDated,
+  normalizeRel,
+  resolveInVault,
+  roleOf,
+  validateName,
+} from './paths.js';
 import { checkWrite, removedInboxItems, type WriteOp } from './rules.js';
 import { formatTask, parseTasks, type Task } from './tasks.js';
 import type { VaultConfig } from './types.js';
@@ -126,8 +133,7 @@ export class Vault {
     opts: { confirmation?: string; actor?: 'agent' | 'server'; mustExist?: boolean } = {},
   ): Promise<WriteResult> {
     return this.mutex.run(async () => {
-      const path = normalizeRel(rawPath);
-      resolveInVault(this.root, path);
+      const path = canonicalRel(this.root, rawPath);
       validateName(path, this.cfg);
       const before = await this.readRel(path);
       if (opts.mustExist && before === null)
@@ -186,7 +192,7 @@ export class Vault {
   async read(paths: string[]): Promise<ReadResult[]> {
     const out: ReadResult[] = [];
     for (const raw of paths) {
-      const path = normalizeRel(raw);
+      const path = canonicalRel(this.root, raw);
       const content = await this.readRel(path);
       if (content === null) {
         out.push({ path, content: '', missing: true });
@@ -291,8 +297,7 @@ export class Vault {
 
   move(from: string, to: string, summary: string): Promise<WriteResult> {
     return this.mutex.run(async () => {
-      const src = normalizeRel(from);
-      resolveInVault(this.root, src);
+      const src = canonicalRel(this.root, from);
       const content = await this.readRel(src);
       if (content === null) throw new RuleViolation('NOT_FOUND', `${src} does not exist`);
       checkWrite(

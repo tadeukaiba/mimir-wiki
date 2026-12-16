@@ -12,6 +12,12 @@ const FOLDER_ROLES = ['raw', 'wiki', 'notes', 'drafts', 'trash'] as const;
 
 export type Role = keyof VaultRoles | 'other';
 
+/** Canonical vault-relative path (forward slashes, no `.`/`..`), after the safety checks of resolveInVault. */
+export function canonicalRel(root: string, rel: string): string {
+  const abs = resolveInVault(root, rel);
+  return relative(realpathSync(root), abs).split(sep).join('/');
+}
+
 /** Normalizes a vault-relative path to forward slashes without leading `./`. */
 export function normalizeRel(rel: string): string {
   return rel.replace(/\\/g, '/').replace(/^\.\//, '').replace(/\/+/g, '/').replace(/\/$/, '');
