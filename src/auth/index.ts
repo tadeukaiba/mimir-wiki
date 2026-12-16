@@ -1,4 +1,4 @@
-export { createAuthApp, createAuthRouter } from './app.js';
+export { createAuthApp, createAuthRouter, DEFAULT_TRUST_PROXY } from './app.js';
 export { authConfigFromEnv, authPortFromEnv } from './env.js';
 export { createJwtVerifier } from './verify.js';
 export { hashPassword, newTotpSecret, totpUri } from './credentials.js';

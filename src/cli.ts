@@ -1,16 +1,20 @@
 #!/usr/bin/env node
 import { authServe, authSetup } from './cli/auth.js';
+import { serve } from './cli/serve.js';
 
 const USAGE = `Usage: mimir-wiki <command>
 
 Commands:
+  serve [--stdio]   Start the MCP server (HTTP by default, MIMIR_* env vars)
   auth-setup        Generate the password hash and TOTP secret for the auth server
   auth-serve        Start the OAuth authorization server (AUTH_* env vars)
 `;
 
 async function main(argv: string[]): Promise<void> {
-  const [command] = argv;
+  const [command, ...rest] = argv;
   switch (command) {
+    case 'serve':
+      return serve(rest);
     case 'auth-setup':
       return authSetup();
     case 'auth-serve':

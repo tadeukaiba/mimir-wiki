@@ -156,3 +156,11 @@ test('authConfigFromEnv names all missing vars', () => {
   expect(cfg.accessTtlSec).toBe(3600);
   expect(cfg.refreshTtlDays).toBe(30);
 });
+
+test('X-Forwarded-For from a public peer is ignored, from a private proxy it is used', async () => {
+  const cfg2 = await testConfig();
+  const app = await createAuthApp(cfg2);
+  expect(app.get('trust proxy fn')('203.0.113.9', 0)).toBe(false);
+  expect(app.get('trust proxy fn')('172.18.0.1', 0)).toBe(true);
+  expect(app.get('trust proxy fn')('127.0.0.1', 0)).toBe(true);
+});

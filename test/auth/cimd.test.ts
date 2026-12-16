@@ -1,20 +1,20 @@
-import { afterEach, expect, test, vi } from 'vitest';
-import { createCimdResolver, type Lookup } from '../../src/auth/cimd.js';
-
-const publicDns: Lookup = async () => [{ address: '160.79.104.10', family: 4 }];
+import { expect, test, vi } from 'vitest';
+import { createCimdResolver, type FetchPinned, type Lookup } from '../../src/auth/cimd.js';
 
 const URL_ID = 'https://claude.ai/oauth/mcp-client.json';
+const publicDns: Lookup = async () => [{ address: '160.79.104.10', family: 4 }];
 
-afterEach(() => vi.unstubAllGlobals());
+let fetchPinned: ReturnType<typeof vi.fn<FetchPinned>>;
 
 function stubFetch(body: unknown) {
-  const fn = vi.fn(
-    async () =>
-      new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json' } }),
-  );
-  vi.stubGlobal('fetch', fn);
-  return fn;
+  fetchPinned = vi.fn<FetchPinned>(async (_url, _addr, max) => {
+    const text = JSON.stringify(body);
+    return text.length > max ? undefined : text;
+  });
+  return fetchPinned;
 }
+
+const resolver = (lookup: Lookup) => createCimdResolver({ lookup, fetchPinned });
 
 test('CIMD getClient fetches the URL and returns redirect_uris', async () => {
   const fn = stubFetch({
@@ -22,7 +22,7 @@ test('CIMD getClient fetches the URL and returns redirect_uris', async () => {
     client_name: 'Claude',
     redirect_uris: ['https://claude.ai/api/mcp/auth_callback'],
   });
-  const resolve = createCimdResolver({ lookup: publicDns });
+  const resolve = resolver(publicDns);
   const client = await resolve(URL_ID);
   expect(client?.redirect_uris).toEqual(['https://claude.ai/api/mcp/auth_callback']);
   expect(client?.client_id).toBe(URL_ID);
@@ -35,7 +35,7 @@ test('CIMD document whose client_id differs from URL is rejected', async () => {
     client_id: 'https://evil.example/x.json',
     redirect_uris: ['https://evil.example/cb'],
   });
-  expect(await createCimdResolver({ lookup: publicDns })(URL_ID)).toBeUndefined();
+  expect(await resolver(publicDns)(URL_ID)).toBeUndefined();
 });
 
 test('CIMD document larger than 64 KiB is rejected', async () => {
@@ -44,21 +44,36 @@ test('CIMD document larger than 64 KiB is rejected', async () => {
     redirect_uris: ['https://claude.ai/cb'],
     pad: 'x'.repeat(70 * 1024),
   });
-  expect(await createCimdResolver({ lookup: publicDns })(URL_ID)).toBeUndefined();
+  expect(await resolver(publicDns)(URL_ID)).toBeUndefined();
 });
+
+const dns =
+  (address: string, family = 4): Lookup =>
+  async () => [{ address, family }];
 
 test.each([
   ['https://127.0.0.1/c.json', publicDns],
   ['https://localhost/c.json', publicDns],
   ['https://example.com:8443/c.json', publicDns],
-  ['https://internal.example/c.json', (async () => [{ address: '10.0.0.5', family: 4 }]) as Lookup],
-  ['https://v6.example/c.json', (async () => [{ address: '::1', family: 6 }]) as Lookup],
-  [
-    'https://meta.example/c.json',
-    (async () => [{ address: '169.254.169.254', family: 4 }]) as Lookup,
-  ],
+  ['https://internal.example/c.json', dns('10.0.0.5')],
+  ['https://v6.example/c.json', dns('::1', 6)],
+  ['https://meta.example/c.json', dns('169.254.169.254')],
+  ['https://mapped.example/c.json', dns('::ffff:10.0.0.1', 6)],
+  ['https://ula.example/c.json', dns('fd00::1', 6)],
+  ['https://sixtofour.example/c.json', dns('2002:a00:1::1', 6)],
 ])('CIMD refuses non-public target %s without fetching', async (url, lookup) => {
   const fn = stubFetch({ client_id: url, redirect_uris: ['https://x.example/cb'] });
-  expect(await createCimdResolver({ lookup })(url)).toBeUndefined();
+  expect(await resolver(lookup)(url)).toBeUndefined();
   expect(fn).not.toHaveBeenCalled();
+});
+
+test('CIMD pins the validated address for the fetch', async () => {
+  stubFetch({ client_id: URL_ID, redirect_uris: ['https://claude.ai/cb'] });
+  await resolver(publicDns)(URL_ID);
+  expect(fetchPinned.mock.calls[0][1]).toEqual({ address: '160.79.104.10', family: 4 });
+});
+
+test('CIMD accepts a global IPv6 address', async () => {
+  stubFetch({ client_id: URL_ID, redirect_uris: ['https://claude.ai/cb'] });
+  expect(await resolver(dns('2607:6bc0::10', 6))(URL_ID)).toBeDefined();
 });

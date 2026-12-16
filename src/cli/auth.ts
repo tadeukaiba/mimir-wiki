@@ -25,7 +25,7 @@ export async function authSetup(): Promise<void> {
 export async function authServe(): Promise<void> {
   const cfg = authConfigFromEnv();
   const port = authPortFromEnv();
-  const app = await createAuthApp(cfg);
+  const app = await createAuthApp(cfg, { trustProxy: process.env.AUTH_TRUST_PROXY || undefined });
   const server = app.listen(port, process.env.AUTH_HOST ?? '0.0.0.0', () => {
     console.log(
       JSON.stringify({
