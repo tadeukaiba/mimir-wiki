@@ -12,7 +12,7 @@ export type ServerConfig = {
   host: string;
   port: number;
   rateLimitPerMin: number;
-  /** Express `trust proxy` value; defaults to private/loopback peers only. */
+  /** Express `trust proxy` value (MIMIR_TRUST_PROXY); off by default. */
   trustProxy?: string;
   /** Built-in authorization server config (auth = 'builtin'). */
   builtinAuth?: AuthConfig;

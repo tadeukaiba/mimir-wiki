@@ -9,7 +9,7 @@ import { createJwtVerifier } from '../auth/verify.js';
 import { createMcpServer, type McpDeps } from '../mcp/server.js';
 import { accessLog } from './access-log.js';
 import { resourceUrl, type ServerConfig } from './env.js';
-import { rateLimit } from './rate-limit.js';
+import { byIp, byVerifiedToken, rateLimit } from './rate-limit.js';
 
 export type HttpOptions = { log?: (line: string) => void };
 
@@ -28,6 +28,16 @@ function staticTokenAuth(expected: string): RequestHandler {
       .json({ error: 'invalid_token', error_description: 'Invalid or missing bearer token' });
   };
 }
+
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+
+const loopbackHostOnly: RequestHandler = (req, res, next) => {
+  const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+  if (LOOPBACK_HOSTS.has(host)) return next();
+  res
+    .status(403)
+    .json({ jsonrpc: '2.0', error: { code: -32000, message: 'Forbidden host' }, id: null });
+};
 
 /**
  * Streamable HTTP MCP endpoint at `cfg.basePath`, stateless (one server + transport per request),
@@ -87,8 +97,12 @@ export async function createHttpApp(
     });
   }
 
-  const limiter = rateLimit(cfg.rateLimitPerMin);
-  const handlers: RequestHandler[] = [limiter, ...(guard ? [guard] : [])];
+  // Per-IP limit before auth (protects the verifier), per-token limit after it.
+  const handlers: RequestHandler[] = [rateLimit(cfg.rateLimitPerMin * 2, byIp)];
+  if (guard) handlers.push(guard, rateLimit(cfg.rateLimitPerMin, byVerifiedToken));
+  else handlers.push(rateLimit(cfg.rateLimitPerMin, byIp));
+  // Without auth the endpoint is only on loopback; refuse foreign Host headers (DNS rebinding).
+  if (cfg.auth === 'none') handlers.unshift(loopbackHostOnly);
 
   app.post(cfg.basePath, ...handlers, async (req, res) => {
     const server = createMcpServer(deps);

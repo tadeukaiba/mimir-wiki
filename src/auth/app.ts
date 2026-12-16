@@ -46,16 +46,17 @@ export async function createAuthRouter(cfg: AuthConfig): Promise<express.Router>
 }
 
 /**
- * Which peers may set X-Forwarded-For (Express `trust proxy` syntax). The default trusts only
- * private/loopback peers, i.e. a reverse proxy on the same host or Docker network; a client
- * hitting a published port directly from the internet cannot spoof its IP.
+ * Which peers may set X-Forwarded-For (Express `trust proxy` syntax). Off by default: behind a
+ * reverse proxy, set AUTH_TRUST_PROXY / MIMIR_TRUST_PROXY to the proxy's address or subnet
+ * (e.g. `172.16.0.0/12` for a proxy reaching the container through the Docker host gateway),
+ * otherwise every client shares the proxy's IP for login lockout and rate limiting.
  */
-export const DEFAULT_TRUST_PROXY = 'loopback, linklocal, uniquelocal';
+export const DEFAULT_TRUST_PROXY = false;
 
 /** Standalone authorization server app (used by `mimir-wiki auth-serve` and kaiba-auth). */
 export async function createAuthApp(
   cfg: AuthConfig,
-  opts: { trustProxy?: string } = {},
+  opts: { trustProxy?: string | boolean } = {},
 ): Promise<express.Express> {
   const app = express();
   app.set('trust proxy', opts.trustProxy ?? DEFAULT_TRUST_PROXY);

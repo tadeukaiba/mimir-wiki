@@ -105,6 +105,13 @@ const defaultFetchPinned: FetchPinned = (url, address, maxBytes) =>
         res.on('error', () => resolve(undefined));
       },
     );
+    // Total deadline (the socket `timeout` only covers idle time).
+    const deadline = setTimeout(() => {
+      req.destroy();
+      resolve(undefined);
+    }, TIMEOUT_MS);
+    deadline.unref();
+    req.on('close', () => clearTimeout(deadline));
     req.on('timeout', () => req.destroy());
     req.on('error', () => resolve(undefined));
     req.end();
@@ -162,9 +169,17 @@ export function createCimdResolver(
     }
   }
 
+  const inflight = new Map<string, Promise<OAuthClientInformationFull | undefined>>();
   return async (url) => {
     const hit = cache.get(url);
     if (hit && Date.now() - hit.at < (hit.client ? CACHE_MS : NEGATIVE_CACHE_MS)) return hit.client;
-    return remember(url, await resolve(url));
+    let pending = inflight.get(url);
+    if (!pending) {
+      pending = resolve(url)
+        .then((client) => remember(url, client))
+        .finally(() => inflight.delete(url));
+      inflight.set(url, pending);
+    }
+    return pending;
   };
 }

@@ -77,3 +77,10 @@ test('CIMD accepts a global IPv6 address', async () => {
   stubFetch({ client_id: URL_ID, redirect_uris: ['https://claude.ai/cb'] });
   expect(await resolver(dns('2607:6bc0::10', 6))(URL_ID)).toBeDefined();
 });
+
+test('concurrent lookups of one URL share a single fetch', async () => {
+  const fn = stubFetch({ client_id: URL_ID, redirect_uris: ['https://claude.ai/cb'] });
+  const r = resolver(publicDns);
+  await Promise.all([r(URL_ID), r(URL_ID), r(URL_ID)]);
+  expect(fn).toHaveBeenCalledTimes(1);
+});

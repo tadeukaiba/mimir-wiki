@@ -192,3 +192,35 @@ describe('none mode and env', () => {
     expect(lines.at(-1)).not.toContain('jsonrpc');
   });
 });
+
+test('none mode refuses a foreign Host header (DNS rebinding)', async () => {
+  const a = await createHttpApp(baseConfig({ port: 8080 }), {}, quiet);
+  const res = await request(a)
+    .post('/vault')
+    .set('Host', 'evil.example')
+    .set('Accept', ACCEPT)
+    .send(pingCall);
+  expect(res.status).toBe(403);
+  const ok = await request(a)
+    .post('/vault')
+    .set('Host', 'localhost:8080')
+    .set('Accept', ACCEPT)
+    .send(pingCall);
+  expect(ok.status).toBe(200);
+});
+
+test('unauthenticated floods are limited per IP before reaching the verifier', async () => {
+  const a = await createHttpApp(
+    baseConfig({ auth: 'token', token: 'a'.repeat(32), rateLimitPerMin: 2 }),
+    {},
+    quiet,
+  );
+  const codes: number[] = [];
+  for (let i = 0; i < 6; i++) {
+    codes.push(
+      (await request(a).post('/vault').set('Authorization', `Bearer x${i}`).send(pingCall)).status,
+    );
+  }
+  expect(codes.slice(0, 4)).toEqual([401, 401, 401, 401]);
+  expect(codes.slice(4)).toEqual([429, 429]);
+});
