@@ -21,10 +21,25 @@ export function promptHidden(question: string): Promise<string> {
   });
 }
 
+let stdinClosed = false;
+
+/** Reads one answer; a closed stdin (non-interactive run) answers "". */
 export function promptLine(question: string): Promise<string> {
+  if (stdinClosed) {
+    process.stdout.write(`${question}\n`);
+    return Promise.resolve('');
+  }
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   return new Promise((resolve) => {
+    let done = false;
+    rl.on('close', () => {
+      if (done) return;
+      stdinClosed = true;
+      process.stdout.write('\n');
+      resolve('');
+    });
     rl.question(question, (answer) => {
+      done = true;
       rl.close();
       resolve(answer.trim());
     });
