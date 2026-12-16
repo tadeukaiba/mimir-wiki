@@ -159,10 +159,6 @@ export function createProvider(
       const ip = req.ip ?? 'unknown';
       const body = (req.body ?? {}) as Record<string, unknown>;
       const fields = fieldsOf(body);
-      if (store.failuresSince(ip, Date.now() - LOCKOUT_WINDOW_MS) >= MAX_FAILURES) {
-        res.status(429).type('text').send('Too many failed attempts. Try again in 15 minutes.');
-        return;
-      }
       const client = fields.client_id ? await clientsStore.getClient(fields.client_id) : undefined;
       const resource = pickResource(fields.resource);
       if (
@@ -175,13 +171,19 @@ export function createProvider(
         res.status(400).type('text').send('Invalid authorization request');
         return;
       }
+      // Check and reserve the attempt synchronously, before any await, so parallel requests
+      // cannot all slip under the limit. The reservation is cleared on success.
+      if (store.failuresSince(ip, Date.now() - LOCKOUT_WINDOW_MS) >= MAX_FAILURES) {
+        res.status(429).type('text').send('Too many failed attempts. Try again in 15 minutes.');
+        return;
+      }
+      store.recordLoginFailure(ip);
       const password = typeof body.password === 'string' ? body.password : '';
       const totp = typeof body.totp === 'string' ? body.totp.trim() : '';
       const ok =
         (await verifyPassword(cfg.passwordHash, password)) &&
         (await verifyTotp(cfg.totpSecret, totp));
       if (!ok) {
-        store.recordLoginFailure(ip);
         sendPage(res, 401, fields, 'Invalid credentials', client.client_name);
         return;
       }

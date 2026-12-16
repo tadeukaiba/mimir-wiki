@@ -91,6 +91,20 @@ describe('login', () => {
     expect(sixth.status).toBe(429);
   });
 
+  test('parallel wrong attempts cannot exceed the limit', async () => {
+    const app = loginApp();
+    const results = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        request(app)
+          .post('/')
+          .type('form')
+          .send(loginForm({ totp: '000000' })),
+      ),
+    );
+    expect(results.filter((r) => r.status === 401)).toHaveLength(5);
+    expect(results.filter((r) => r.status === 429)).toHaveLength(5);
+  });
+
   test('login with an unregistered redirect_uri is refused', async () => {
     const res = await request(loginApp())
       .post('/')
