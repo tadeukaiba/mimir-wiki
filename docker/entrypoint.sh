@@ -17,6 +17,10 @@ if [ -n "${MIMIR_GIT_REMOTE:-}" ]; then
   fi
   echo "mimir deploy key (add to the vault repo with write access): $(cat "$KEY.pub")"
   export GIT_SSH_COMMAND="ssh -i $KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o UserKnownHostsFile=$SSH_DIR/known_hosts"
+  if [ -d "$VAULT_DIR/.git" ]; then
+    # Pick up edits made elsewhere (e.g. SCHEMA.md changed via git) before the server reads them.
+    git -C "$VAULT_DIR" pull --ff-only --quiet || echo "warning: could not fast-forward the vault; continuing"
+  fi
   if [ ! -d "$VAULT_DIR/.git" ]; then
     mkdir -p "$VAULT_DIR"
     if [ -z "$(ls -A "$VAULT_DIR")" ]; then

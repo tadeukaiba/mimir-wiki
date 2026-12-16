@@ -51,6 +51,11 @@ describe('MCP server', () => {
     const readIndex = tools.find((t) => t.name === 'read_index')!;
     expect(readIndex.description).toMatch(/^Start here\./);
     expect(tools.find((t) => t.name === 'write_note')!.description).toContain('Search first');
+    const capture = tools.find((t) => t.name === 'capture')!.description!;
+    expect(capture).toMatch(/^Last resort/);
+    expect(tools.find((t) => t.name === 'write_note')!.description).toMatch(
+      /one page per person, project or topic/i,
+    );
   });
 
   test('server instructions contain "## Para agentes" section text', () => {
@@ -58,6 +63,7 @@ describe('MCP server', () => {
     expect(instructions).toContain("This is the user's long-term memory vault.");
     expect(instructions).toContain('## Para agentes');
     expect(instructions).toContain('read_index');
+    expect(instructions).toContain('wiki/pessoas/<nome>.md');
     expect(instructions).not.toContain('## As três operações');
   });
 

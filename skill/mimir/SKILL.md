@@ -33,7 +33,11 @@ preference, a number, a plan — or says "note this", "remember", "anota", "lemb
   delete history.
 - New entity: `write_note` with full frontmatter (title, type, tags, created, updated, aliases),
   then add its line to `index.md`.
-- No time to file it properly: `capture` (goes to the inbox with date and time).
+- **One file per thing:** each person in its own page under the people folder (e.g.
+  `wiki/pessoas/ana-souza.md` / `wiki/people/ana-souza.md`), each project, topic, area or resource
+  in its own page; meetings and journals as dated notes. Never put two people or projects in one
+  file. Information involving several pages goes to each of them, with `[[links]]`.
+- `capture` (inbox) is a last resort, only when you can't tell which page something belongs to.
 - Tasks: `update_task` to create or complete; never delete task lines.
 
 ## The three operations

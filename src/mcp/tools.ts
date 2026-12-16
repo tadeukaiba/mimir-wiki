@@ -121,8 +121,7 @@ export function registerTools(server: McpServer, vault: Vault): void {
   server.registerTool(
     'write_note',
     {
-      description:
-        'Create a page or replace a whole page. Search first: never create a page that already exists under another name or alias. Wiki pages need frontmatter (title, type, tags, created, updated, aliases); dated notes can only be created, raw/ sources are immutable, credentials are refused.',
+      description: `Create a page or replace a whole page. Keep one page per person, project or topic (e.g. ${roles.wiki}/<folder>/<name>.md) — never put several people or projects in one file. Search first: never create a page that already exists under another name or alias, and add the new page to ${roles.index}. Wiki pages need frontmatter (title, type, tags, created, updated, aliases); dated notes can only be created, raw/ sources are immutable, credentials are refused.`,
       inputSchema: {
         path: notePath,
         content: z.string().describe('Full Markdown content.'),
@@ -178,7 +177,7 @@ export function registerTools(server: McpServer, vault: Vault): void {
   server.registerTool(
     'capture',
     {
-      description: `Use when the user says 'note this', 'remember', 'anota', or shares something durable you have no time to file properly. Appends a timestamped line to ${roles.inbox}.`,
+      description: `Last resort for "note this" / "remember" / "anota": appends a timestamped line to ${roles.inbox}. Prefer filing the information in its own page (one page per person, project or topic: search, then append/edit_note or write_note). Use capture only when it doesn't belong to any single page or you truly have no time; never as the default.`,
       inputSchema: { text: z.string().min(1).max(4000) },
     },
     ({ text }) => guarded(async () => written(await vault.capture(text))),

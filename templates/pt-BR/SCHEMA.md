@@ -24,6 +24,32 @@ solto.
 | `ai/rascunhos/` | Rascunhos da IA. Nunca são fato. |
 | `_lixeira/` | Único destino de "apagar". Nada sai do vault de verdade. |
 
+## Onde cada coisa vai
+
+**Um arquivo por coisa.** Cada pessoa, projeto, conceito, área ou recurso tem a sua própria página;
+nunca junte duas pessoas ou dois projetos no mesmo arquivo, e não acumule informação no `inbox.md`.
+
+| O que o usuário contou | Onde fica |
+| --- | --- |
+| Algo sobre uma pessoa (quem é, contexto, preferências, conversas) | `wiki/pessoas/<nome>.md` — uma página por pessoa, ex.: `wiki/pessoas/ana-souza.md` |
+| Algo sobre um projeto, produto, empresa ou cliente | `wiki/projetos/<nome>.md` |
+| Uma ideia, técnica, assunto ou definição | `wiki/conceitos/<tema>.md` |
+| Uma área contínua da vida (saúde, finanças, casa, carreira, família) | `wiki/areas/<area>.md` |
+| Ferramenta, livro, curso, link, fornecedor | `wiki/recursos/<nome>.md` |
+| Decisão | No `## Histórico` da página a que ela se refere (com data) |
+| Reunião, diário, registro de um dia | `notas/AAAA-MM-DD-<assunto>.md` (e links `[[...]]` para as pessoas e projetos citados) |
+| Fonte externa (artigo, página web, documento) | `raw/AAAA-MM-DD-<slug>.md`, resumida depois na página certa do wiki |
+| Tarefa | `tarefas.md` via `update_task` |
+| Fato que o usuário confirmou explicitamente | `contexto-aprovado.md` via `append` com `confirmation` |
+
+Uma informação que envolve várias pessoas ou projetos vai para cada página envolvida (um resumo
+curto em cada uma, com link `[[...]]` para as outras), ou para uma nota datada com links para todas.
+Se uma pasta ficar grande, crie subpastas por grupo (ex.: `wiki/pessoas/trabalho/`,
+`wiki/pessoas/familia/`). Toda página nova ganha uma linha no `index.md`, na seção certa.
+
+O `inbox.md` é só um último recurso: quando não dá para saber a que página algo pertence. Itens do
+inbox devem ser arquivados depois (prompt `processar-inbox`).
+
 ## Nomes
 
 - kebab-case, ASCII sem acento, extensão `.md`: `wiki/pessoas/joao-avila.md`, não `João Ávila.md`.
@@ -124,9 +150,13 @@ O servidor recusa a escrita e explica o motivo quando uma regra é violada:
 - **Antes de responder** sobre o usuário, pessoas, projetos, decisões ou notas antigas: chame
   `read_index`, depois `search`/`read_note`. Cite o caminho das páginas na resposta.
 - **Quando o usuário contar algo durável** ("anota", "lembra", decisões, preferências, fatos sobre
-  pessoas e projetos): atualize a página certa do wiki. Sem tempo para arquivar? `capture`.
-- Antes de criar uma página, procure pelo nome e pelos aliases. Crie a linha correspondente no
-  `index.md`.
+  pessoas e projetos): arquive na página certa do wiki. **Um arquivo por coisa:** cada pessoa em
+  `wiki/pessoas/<nome>.md`, cada projeto em `wiki/projetos/<nome>.md`, temas em `wiki/conceitos/`,
+  áreas da vida em `wiki/areas/`, ferramentas e links em `wiki/recursos/`, reuniões e diários em
+  `notas/AAAA-MM-DD-<assunto>.md`. Nunca junte duas pessoas ou projetos no mesmo arquivo.
+- Se a página não existe, crie (procure antes pelo nome e pelos aliases) e acrescente a linha no
+  `index.md`. Algo que envolve várias pessoas ou projetos vai para cada página envolvida, com links.
+- `capture` (inbox) é último recurso: só quando não dá para saber a que página pertence.
 - Páginas de entidade: `## Estado atual` (reescrevível) + `## Histórico` (só adição, datado; decisão
   substituída ganha `(superada em AAAA-MM-DD)`).
 - Todo número com a data. Fato, inferência e hipótese separados. Nunca invente.

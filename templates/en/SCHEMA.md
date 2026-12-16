@@ -24,6 +24,32 @@ file.
 | `ai/drafts/` | AI drafts. Never facts. |
 | `_trash/` | The only "delete". Nothing ever really leaves the vault. |
 
+## Where things go
+
+**One file per thing.** Every person, project, concept, area or resource has its own page; never put
+two people or two projects in one file, and don't pile information into `inbox.md`.
+
+| What the user shared | Where it goes |
+| --- | --- |
+| Something about a person (who they are, context, preferences, conversations) | `wiki/people/<name>.md` — one page per person, e.g. `wiki/people/ana-souza.md` |
+| Something about a project, product, company or client | `wiki/projects/<name>.md` |
+| An idea, technique, topic or definition | `wiki/concepts/<topic>.md` |
+| An ongoing area of life (health, money, home, career, family) | `wiki/areas/<area>.md` |
+| Tool, book, course, link, supplier | `wiki/resources/<name>.md` |
+| A decision | In the `## History` of the page it is about (dated) |
+| Meeting, journal, record of a day | `notes/YYYY-MM-DD-<subject>.md` (with `[[...]]` links to the people and projects mentioned) |
+| External source (article, web page, document) | `raw/YYYY-MM-DD-<slug>.md`, then summarized in the right wiki page |
+| Task | `tasks.md` via `update_task` |
+| Fact the user explicitly confirmed | `approved-context.md` via `append` with `confirmation` |
+
+Information involving several people or projects goes to each page involved (a short summary on
+each, linking the others with `[[...]]`), or to a dated note linking all of them. When a folder
+grows large, add subfolders per group (e.g. `wiki/people/work/`, `wiki/people/family/`). Every new
+page gets a line in `index.md`, under the right section.
+
+`inbox.md` is only a last resort, for things that can't be assigned to a page yet. File inbox items
+later (prompt `process-inbox`).
+
 ## Names
 
 - kebab-case, ASCII without accents, `.md` extension: `wiki/people/joao-avila.md`, not `João Ávila.md`.
@@ -123,8 +149,13 @@ The server refuses the write and explains why when a rule is broken:
 - **Before answering** about the user, their people, projects, decisions or past notes: call
   `read_index`, then `search`/`read_note`. Cite page paths in the answer.
 - **When the user shares something durable** ("note this", "remember", decisions, preferences, facts
-  about people and projects): update the right wiki page. No time to file it? `capture`.
-- Before creating a page, search for its name and aliases. Add its line to `index.md`.
+  about people and projects): file it in the right wiki page. **One file per thing:** each person in
+  `wiki/people/<name>.md`, each project in `wiki/projects/<name>.md`, topics in `wiki/concepts/`,
+  areas of life in `wiki/areas/`, tools and links in `wiki/resources/`, meetings and journals in
+  `notes/YYYY-MM-DD-<subject>.md`. Never put two people or projects in one file.
+- If the page doesn't exist, create it (search its name and aliases first) and add its line to
+  `index.md`. Something involving several people or projects goes to each page involved, with links.
+- `capture` (inbox) is a last resort: only when you can't tell which page it belongs to.
 - Entity pages: `## Current state` (rewritable) + `## History` (append-only, dated; a replaced
   decision gets `(superseded on YYYY-MM-DD)`).
 - Every number with its date. Fact, inference and hypothesis kept apart. Never invent.
