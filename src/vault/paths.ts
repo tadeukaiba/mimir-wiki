@@ -1,5 +1,5 @@
-import { existsSync, realpathSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { lstatSync, realpathSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RuleViolation } from './errors.js';
 import type { VaultConfig, VaultRoles } from './types.js';
 
@@ -30,20 +30,28 @@ function outside(rel: string): RuleViolation {
  * ancestor, so it also covers files about to be created).
  */
 export function resolveInVault(root: string, rel: string): string {
-  if (typeof rel !== 'string' || rel.trim() === '' || isAbsolute(rel) || /^[a-zA-Z]:/.test(rel))
+  if (typeof rel !== 'string' || rel.trim() === '' || isAbsolute(rel) || /^[a-zA-Z]:/.test(rel)) {
     throw outside(rel);
+  }
   const rootReal = realpathSync(root);
   const abs = resolve(rootReal, rel);
   const relToRoot = relative(rootReal, abs);
   if (relToRoot === '' || relToRoot.startsWith('..') || isAbsolute(relToRoot)) throw outside(rel);
-  if (relToRoot.split(sep).some((s) => s === '.git')) throw outside(rel);
-  let probe = abs;
-  while (!existsSync(probe)) probe = dirname(probe);
-  const real = realpathSync(probe);
-  if (real !== rootReal && !real.startsWith(rootReal + sep)) throw outside(rel);
-  if (probe === abs && real !== abs) {
-    // The path itself is a symlink that stays inside: still refuse, links make rules ambiguous.
-    throw outside(rel);
+  const parts = relToRoot.split(sep);
+  // Case-insensitive file systems (macOS, Windows) also treat `.GIT` or `.git.` as `.git`.
+  if (parts.some((s) => s.toLowerCase().replace(/[. ]+$/, '') === '.git')) throw outside(rel);
+  // Walk every component with lstat: any symlink (dangling or not) is refused, so a write can
+  // never follow a link out of the vault.
+  let cur = rootReal;
+  for (const part of parts) {
+    cur = join(cur, part);
+    let st;
+    try {
+      st = lstatSync(cur);
+    } catch {
+      break; // the rest does not exist yet
+    }
+    if (st.isSymbolicLink()) throw outside(rel);
   }
   return join(rootReal, relToRoot);
 }

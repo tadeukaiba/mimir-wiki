@@ -17,6 +17,8 @@ beforeAll(async () => {
   cfg = await loadVaultConfig(root);
   mkdirSync(join(root, 'wiki', 'links'));
   symlinkSync('/tmp', join(root, 'wiki', 'links', 'fora'));
+  symlinkSync('/tmp/mimir-nao-existe.md', join(root, 'wiki', 'links', 'pendente.md'));
+  symlinkSync(join(root, 'index.md'), join(root, 'wiki', 'links', 'dentro.md'));
   writeFileSync(join(realpathSync(root), 'wiki', 'projetos', 'conexo.md'), 'x');
 });
 
@@ -36,6 +38,10 @@ describe('resolveInVault (Review Focus 1)', () => {
     '/etc/passwd',
     'wiki/../../x.md',
     'wiki/links/fora/x.md',
+    'wiki/links/pendente.md',
+    'wiki/links/dentro.md',
+    '.GIT/config',
+    '.git./config',
     'wiki/links/fora',
     '.git/config',
     'wiki/../.git/HEAD',
