@@ -25,11 +25,21 @@ export interface AuthStore {
   saveClient(c: OAuthClientInformationFull): void;
   getClient(id: string): OAuthClientInformationFull | undefined;
   saveCode(code: StoredCode): void;
+  /** Reads a code without consuming it (used for the PKCE challenge lookup). */
+  peekCode(code: string): StoredCode | undefined;
   /** Single use: the code is deleted when read. Expired codes are never returned. */
   takeCode(code: string): StoredCode | undefined;
   saveRefresh(r: StoredRefresh): void;
-  /** Atomically revokes `old` and stores `next`. Returns the old record, or undefined when `old` is unknown, revoked or expired. */
-  rotateRefresh(old: string, next: StoredRefresh): StoredRefresh | undefined;
+  /**
+   * Atomically revokes `old` and stores the token built by `build(prev)`. Returns the stored
+   * successor, or undefined (nothing changed) when `old` is unknown, revoked, expired, or was
+   * issued to another client. `build` may return undefined to reject the rotation.
+   */
+  rotateRefresh(
+    old: string,
+    clientId: string,
+    build: (prev: StoredRefresh) => StoredRefresh | undefined,
+  ): StoredRefresh | undefined;
   recordLoginFailure(ip: string, at?: number): void;
   failuresSince(ip: string, sinceMs: number): number;
   clearFailures(ip: string): void;
@@ -78,27 +88,35 @@ export function openAuthStore(dataDir: string): AuthStore {
     insertRefresh.run(r.token, r.clientId, r.resource, JSON.stringify(r.scopes), r.expiresAt);
   };
 
-  const rotate = db.transaction((old: string, next: StoredRefresh): StoredRefresh | undefined => {
-    const row = db.prepare('SELECT * FROM refresh_tokens WHERE token = ?').get(old) as
-      RefreshRow | undefined;
-    if (!row || row.revoked || row.expires_at < Date.now()) return undefined;
-    db.prepare('UPDATE refresh_tokens SET revoked = 1 WHERE token = ?').run(old);
-    saveRefresh(next);
-    return {
-      token: row.token,
-      clientId: row.client_id,
-      resource: row.resource,
-      scopes: JSON.parse(row.scopes) as string[],
-      expiresAt: row.expires_at,
-    };
-  });
+  const rotate = db.transaction(
+    (
+      old: string,
+      clientId: string,
+      build: (prev: StoredRefresh) => StoredRefresh | undefined,
+    ): StoredRefresh | undefined => {
+      const row = db.prepare('SELECT * FROM refresh_tokens WHERE token = ?').get(old) as
+        RefreshRow | undefined;
+      if (!row || row.revoked || row.expires_at < Date.now()) return undefined;
+      if (row.client_id !== clientId) return undefined;
+      const prev: StoredRefresh = {
+        token: row.token,
+        clientId: row.client_id,
+        resource: row.resource,
+        scopes: JSON.parse(row.scopes) as string[],
+        expiresAt: row.expires_at,
+      };
+      const next = build(prev);
+      if (!next || next.clientId !== prev.clientId || next.resource !== prev.resource) {
+        return undefined;
+      }
+      db.prepare('UPDATE refresh_tokens SET revoked = 1 WHERE token = ?').run(old);
+      saveRefresh(next);
+      return next;
+    },
+  );
 
-  const take = db.transaction((code: string): StoredCode | undefined => {
-    const row = db.prepare('SELECT * FROM auth_codes WHERE code = ?').get(code) as
-      CodeRow | undefined;
-    if (!row) return undefined;
-    db.prepare('DELETE FROM auth_codes WHERE code = ?').run(code);
-    if (row.expires_at < Date.now()) return undefined;
+  const codeFromRow = (row: CodeRow | undefined): StoredCode | undefined => {
+    if (!row || row.expires_at < Date.now()) return undefined;
     return {
       code: row.code,
       clientId: row.client_id,
@@ -108,6 +126,12 @@ export function openAuthStore(dataDir: string): AuthStore {
       scopes: JSON.parse(row.scopes) as string[],
       expiresAt: row.expires_at,
     };
+  };
+  const selectCode = db.prepare('SELECT * FROM auth_codes WHERE code = ?');
+  const take = db.transaction((code: string): StoredCode | undefined => {
+    const row = selectCode.get(code) as CodeRow | undefined;
+    if (row) db.prepare('DELETE FROM auth_codes WHERE code = ?').run(code);
+    return codeFromRow(row);
   });
 
   return {
@@ -135,9 +159,10 @@ export function openAuthStore(dataDir: string): AuthStore {
         c.expiresAt,
       );
     },
+    peekCode: (code) => codeFromRow(selectCode.get(code) as CodeRow | undefined),
     takeCode: (code) => take(code),
     saveRefresh,
-    rotateRefresh: (old, next) => rotate(old, next),
+    rotateRefresh: (old, clientId, build) => rotate(old, clientId, build),
     recordLoginFailure(ip, at = Date.now()) {
       db.prepare('INSERT INTO login_failures (ip, at) VALUES (?, ?)').run(ip, at);
     },
