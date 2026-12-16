@@ -18,8 +18,11 @@ Design do Mimir (`mimir-wiki`, MCP de memória open source) + `kaiba-auth` (OAut
 
 - [x] Tasks 1–5, 7–14 do plano concluídas (200 testes verdes); Task 6 e 15 com código pronto
 - [x] Task 6/15: app `mimir-wiki` no Coolify no ar (vault clonado via deploy key), Traefik + firewall feitos, `https://mcp.kaibatech.com.br/vault` responde 401 com metadata
-- [ ] Task 6: app `kaiba-auth` criado no Coolify, falta segredo: Tadeu roda `auth-setup`, preenche `kaiba-auth/.env.secrets` e roda `kaiba-auth/deploy/set-secrets.sh`; depois teste do conector no claude.ai/mobile/Duet
-- [ ] Task 15: falta registrar o MCP remoto no Claude Code e os testes de aceitação (depende do login)
+- [x] Task 6: kaiba-auth no ar; claude.ai web: login + `ping` → `pong` (2026-12-16). Spike achou bug no CIMD (corrigido em dd66a1d)
+- [ ] Task 6: testar no app do celular e no Duet
+- [x] Task 15: MCP remoto registrado no Claude Code (escopo user) + skill instalada
+- [ ] Task 15: autenticar no Claude Code (`/mcp`), testes de aceitação no celular, trecho no CLAUDE.md global (aguarda ok do Tadeu)
+- [ ] Investigar o 400 isolado na 1ª requisição do claude.ai (não bloqueia)
 - [x] Task 17: README (en + pt-BR), docs, metadados do pacote; instalação limpa testada a partir do tarball
 - [ ] Task 17: `npm publish --access public --otp=<código>` (npm exige 2FA; Tadeu roda)
 - [ ] Task 16 (conteúdo real via MCP remoto) — depende do deploy
