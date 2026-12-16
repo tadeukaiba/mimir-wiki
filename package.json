@@ -62,6 +62,7 @@
   },
   "files": [
     "dist",
+    "prompts",
     "templates",
     "skill",
     "docs/claude-ai-preferences.pt-BR.md",

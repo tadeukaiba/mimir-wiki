@@ -1,0 +1,20 @@
+[
+  {
+    "name": "anotar",
+    "description": "Anotar algo no vault, no lugar certo",
+    "args": [{ "name": "texto", "description": "O que anotar", "required": true }],
+    "template": "Anote isto no meu vault seguindo o SCHEMA: {texto}\n\nComece com read_index e search para achar a página certa (procure também pelos aliases). Atualize o \"## Estado atual\" e acrescente ao \"## Histórico\" se for decisão ou mudança, com data. Se não houver página, crie com o frontmatter completo e adicione a linha no index.md. Se não der para arquivar agora, use capture. No fim, diga quais caminhos mudaram."
+  },
+  {
+    "name": "processar-inbox",
+    "description": "Processar os itens do inbox.md",
+    "args": [],
+    "template": "Processe o meu inbox.md seguindo o SCHEMA. Leia com read_note, e para cada item: arquive na página certa do wiki (ou em tarefas com update_task), e só depois remova o item do inbox com edit_note. Não invente nada; o que estiver ambíguo, deixe no inbox e me pergunte. No fim, liste o que foi para onde."
+  },
+  {
+    "name": "lint",
+    "description": "Revisar a saúde do vault",
+    "args": [],
+    "template": "Rode a ferramenta lint no meu vault. Corrija o que for mecânico e seguro (links quebrados com destino óbvio, páginas faltando no index.md). Para números sem data, tarefas vencidas ou paradas e páginas órfãs, me mostre a lista e pergunte o que fazer. Não apague nada."
+  }
+]

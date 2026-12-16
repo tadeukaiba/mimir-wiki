@@ -1,5 +1,5 @@
-import { lstatSync, realpathSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { lstatSync, readdirSync, realpathSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { RuleViolation } from './errors.js';
 import type { VaultConfig, VaultRoles } from './types.js';
 
@@ -52,6 +52,9 @@ export function resolveInVault(root: string, rel: string): string {
       break; // the rest does not exist yet
     }
     if (st.isSymbolicLink()) throw outside(rel);
+    // On case-insensitive file systems `RAW/x.md` would open `raw/x.md` while escaping the
+    // role checks: existing components must match the on-disk spelling exactly.
+    if (!readdirSync(dirname(cur)).includes(part)) throw outside(rel);
   }
   return join(rootReal, relToRoot);
 }

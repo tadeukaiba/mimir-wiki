@@ -1,1 +1,11 @@
 export { VERSION } from './version.js';
+export { createVault } from './vault/init.js';
+export { Vault, type ReadResult, type WriteResult, type TaskOp } from './vault/vault.js';
+export { GitSync, type PushResult } from './vault/git.js';
+export { RuleViolation, type RuleCode } from './vault/errors.js';
+export { checkWrite, type WriteInput, type WriteOp } from './vault/rules.js';
+export { scanCredentials } from './vault/secrets.js';
+export type { VaultConfig, Lang } from './vault/types.js';
+export { createMcpServer, mcpDepsFor, type McpDeps } from './mcp/server.js';
+export { createHttpApp } from './http/app.js';
+export { serverConfigFromEnv, type ServerConfig } from './http/env.js';

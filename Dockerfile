@@ -10,6 +10,7 @@ COPY src ./src
 COPY templates ./templates
 COPY skill ./skill
 COPY docs ./docs
+COPY prompts ./prompts
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-bookworm-slim
@@ -26,6 +27,7 @@ COPY --from=build /app/dist ./dist
 COPY --from=build /app/templates ./templates
 COPY --from=build /app/skill ./skill
 COPY --from=build /app/docs ./docs
+COPY --from=build /app/prompts ./prompts
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s CMD node -e "fetch('http://127.0.0.1:'+(process.env.MIMIR_PORT||8080)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 ENTRYPOINT ["/usr/bin/tini", "--"]

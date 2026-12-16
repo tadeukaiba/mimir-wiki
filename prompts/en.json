@@ -1,0 +1,20 @@
+[
+  {
+    "name": "note",
+    "description": "Write something down in the vault, in the right place",
+    "args": [{ "name": "text", "description": "What to note", "required": true }],
+    "template": "Note this in my vault following the SCHEMA: {text}\n\nStart with read_index and search to find the right page (search the aliases too). Update \"## Current state\" and append to \"## History\" for decisions and changes, with the date. If there is no page, create one with full frontmatter and add its line to index.md. If it can't be filed now, use capture. Finally, tell me which paths changed."
+  },
+  {
+    "name": "process-inbox",
+    "description": "Process the items in inbox.md",
+    "args": [],
+    "template": "Process my inbox.md following the SCHEMA. Read it with read_note and, for each item: file it in the right wiki page (or as a task with update_task), and only then remove the item from the inbox with edit_note. Don't invent anything; leave ambiguous items in the inbox and ask me. Finally, list what went where."
+  },
+  {
+    "name": "lint",
+    "description": "Review the vault's health",
+    "args": [],
+    "template": "Run the lint tool on my vault. Fix what is mechanical and safe (broken links with an obvious target, pages missing from index.md). For undated numbers, overdue or idle tasks and orphan pages, show me the list and ask what to do. Don't delete anything."
+  }
+]
