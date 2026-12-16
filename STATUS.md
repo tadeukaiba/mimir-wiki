@@ -19,8 +19,10 @@ Design do Mimir (`mimir-wiki`, MCP de memória open source) + `kaiba-auth` (OAut
 - [x] Tasks 1–5, 7–14 do plano concluídas (200 testes verdes); Task 6 e 15 com código pronto
 - [ ] Task 6 (deploy + spike claude.ai): falta `auth-setup` do Tadeu, Coolify, Traefik (`kaiba-auth/deploy/mcp-kaibatech.yml`)
 - [ ] Task 15: repo privado `kaiba-vault` criado e vault inicial no ar no GitHub; falta deploy, deploy key, envs, acceptance
-- [ ] Task 16 (conteúdo real) e Task 17 (README, npm publish) não iniciadas
-- [ ] Revisão final do branch (self-review) não feita
+- [x] Task 17: README (en + pt-BR), docs, metadados do pacote; instalação limpa testada a partir do tarball
+- [ ] Task 17: `npm publish` (precisa do `npm login` do Tadeu)
+- [ ] Task 16 (conteúdo real via MCP remoto) — depende do deploy
+- [x] Revisão final (self-review): 1 bug importante corrigido (deploy key ignorada no push)
 
 ## Contexto para Próxima Sessão
 
