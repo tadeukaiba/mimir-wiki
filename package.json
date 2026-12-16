@@ -1,0 +1,63 @@
+{
+  "name": "mimir-wiki",
+  "version": "0.1.0",
+  "description": "An agent-maintained wiki that never rewrites your past: MCP memory server with integrity rules enforced in code.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Tadeu Kaiba",
+  "bin": {
+    "mimir-wiki": "dist/cli.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./auth": "./dist/auth/index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "typecheck": "tsc --noEmit",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.{ts,js,json,md}": "prettier --write",
+    "*.ts": [
+      "eslint --fix",
+      "vitest related --run"
+    ]
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@node-rs/argon2": "^2.2.2",
+    "@vscode/ripgrep": "^1.18.0",
+    "better-sqlite3": "^12.11.1",
+    "express": "^5.3.0",
+    "gray-matter": "^4.0.3",
+    "jose": "^6.3.1",
+    "otplib": "^13.6.0",
+    "qrcode-terminal": "^0.12.0",
+    "simple-git": "^4.3.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/node": "^20.19.43",
+    "@types/qrcode-terminal": "^0.12.2",
+    "@types/supertest": "^7.2.1",
+    "eslint": "^10.17.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.3",
+    "supertest": "^7.3.2",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12"
+  }
+}
