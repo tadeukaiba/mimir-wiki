@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "lang": "en",
+  "roles": {
+    "schema": "SCHEMA.md",
+    "index": "index.md",
+    "log": "log.md",
+    "inbox": "inbox.md",
+    "tasks": "tasks.md",
+    "approvedContext": "approved-context.md",
+    "raw": "raw",
+    "wiki": "wiki",
+    "notes": "notes",
+    "drafts": "ai/drafts",
+    "trash": "_trash"
+  },
+  "requiredFrontmatter": ["title", "type", "tags", "created", "updated", "aliases"],
+  "agentSectionHeading": "## For agents",
+  "labels": {
+    "currentHeading": "## Current state",
+    "historyHeading": "## History",
+    "supersededMarker": "(superseded on {date})",
+    "confirmedBy": "> confirmed by user: \"{text}\"",
+    "conflictSuffix": "conflict",
+    "draftStatus": "draft",
+    "inboxRemoved": "inbox item removed"
+  }
+}
