@@ -74,7 +74,7 @@ async function safeAddress(
 }
 
 /** HTTPS GET that connects to the already-validated address (no second DNS lookup: no rebinding). */
-const defaultFetchPinned: FetchPinned = (url, address, maxBytes) =>
+export const defaultFetchPinned: FetchPinned = (url, address, maxBytes) =>
   new Promise((resolve) => {
     const req = request(
       url,
@@ -82,7 +82,11 @@ const defaultFetchPinned: FetchPinned = (url, address, maxBytes) =>
         method: 'GET',
         headers: { accept: 'application/json' },
         timeout: TIMEOUT_MS,
-        lookup: (_host, _opts, cb) => cb(null, address.address, address.family),
+        // Node ≥ 20 asks for every address (`all: true`, happy eyeballs); answer in the shape asked.
+        lookup: ((_host: string, opts: { all?: boolean }, cb: (...args: unknown[]) => void) =>
+          opts?.all
+            ? cb(null, [{ address: address.address, family: address.family }])
+            : cb(null, address.address, address.family)) as never,
       },
       (res) => {
         if (res.statusCode !== 200) {
