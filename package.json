@@ -33,6 +33,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@node-rs/argon2": "^2.2.2",
+    "@types/express": "^5.0.6",
     "@vscode/ripgrep": "^1.18.0",
     "better-sqlite3": "^12.11.1",
     "express": "^5.3.0",
@@ -46,7 +47,6 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/express": "^5.0.6",
     "@types/node": "^20.19.43",
     "@types/qrcode-terminal": "^0.12.2",
     "@types/supertest": "^7.2.1",
@@ -67,6 +67,34 @@
     "skill",
     "docs/claude-ai-preferences.pt-BR.md",
     "docs/claude-ai-preferences.en.md",
-    "docs/claude-md-snippet.md"
-  ]
+    "docs/claude-md-snippet.md",
+    "README.pt-BR.md"
+  ],
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "second-brain",
+    "agent-memory",
+    "ai-memory",
+    "llm-wiki",
+    "karpathy",
+    "knowledge-base",
+    "personal-knowledge-management",
+    "obsidian",
+    "markdown",
+    "claude",
+    "claude-code",
+    "persistent-memory",
+    "oauth",
+    "self-hosted"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tadeukaiba/mimir-wiki.git"
+  },
+  "homepage": "https://github.com/tadeukaiba/mimir-wiki#readme",
+  "bugs": {
+    "url": "https://github.com/tadeukaiba/mimir-wiki/issues"
+  }
 }
