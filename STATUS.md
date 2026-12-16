@@ -17,10 +17,11 @@ Design do Mimir (`mimir-wiki`, MCP de memória open source) + `kaiba-auth` (OAut
 ## Em Andamento
 
 - [x] Tasks 1–5, 7–14 do plano concluídas (200 testes verdes); Task 6 e 15 com código pronto
-- [ ] Task 6 (deploy + spike claude.ai): falta `auth-setup` do Tadeu, Coolify, Traefik (`kaiba-auth/deploy/mcp-kaibatech.yml`)
-- [ ] Task 15: repo privado `kaiba-vault` criado e vault inicial no ar no GitHub; falta deploy, deploy key, envs, acceptance
+- [x] Task 6/15: app `mimir-wiki` no Coolify no ar (vault clonado via deploy key), Traefik + firewall feitos, `https://mcp.kaibatech.com.br/vault` responde 401 com metadata
+- [ ] Task 6: app `kaiba-auth` criado no Coolify, falta segredo: Tadeu roda `auth-setup`, preenche `kaiba-auth/.env.secrets` e roda `kaiba-auth/deploy/set-secrets.sh`; depois teste do conector no claude.ai/mobile/Duet
+- [ ] Task 15: falta registrar o MCP remoto no Claude Code e os testes de aceitação (depende do login)
 - [x] Task 17: README (en + pt-BR), docs, metadados do pacote; instalação limpa testada a partir do tarball
-- [ ] Task 17: `npm publish` (precisa do `npm login` do Tadeu)
+- [ ] Task 17: `npm publish --access public --otp=<código>` (npm exige 2FA; Tadeu roda)
 - [ ] Task 16 (conteúdo real via MCP remoto) — depende do deploy
 - [x] Revisão final (self-review): 1 bug importante corrigido (deploy key ignorada no push)
 
@@ -29,3 +30,7 @@ Design do Mimir (`mimir-wiki`, MCP de memória open source) + `kaiba-auth` (OAut
 Ledger completo com todas as decisões: `.superpowers/sdd/2026-12-16-mimir-wiki/progress.md` (git-ignored).
 Deploy: publicar portas só no gateway (`172.18.0.1:18080:8080`, `172.18.0.1:18090:8090`) e setar `AUTH_TRUST_PROXY`/`MIMIR_TRUST_PROXY=172.16.0.0/12`.
 O container gera a deploy key em `/data/ssh` no 1º boot e imprime a chave pública no log; adicionar no `kaiba-vault` com escrita.
+
+## Instância do Tadeu
+
+Ver `~/.claude/knowledge/mcp-kaibatech.md` (apps e UUIDs no Coolify, portas 18080/18090, firewall, Traefik, como criar novo MCP atrás do mesmo login).
