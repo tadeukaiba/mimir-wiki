@@ -129,7 +129,8 @@ export class Vault {
     op: WriteOp,
     rawPath: string,
     summary: string,
-    compute: (before: string | null) => string,
+    /** Receives the canonical path: role decisions must never use the caller's spelling. */
+    compute: (before: string | null, path: string) => string,
     opts: { confirmation?: string; actor?: 'agent' | 'server'; mustExist?: boolean } = {},
   ): Promise<WriteResult> {
     return this.mutex.run(async () => {
@@ -138,7 +139,7 @@ export class Vault {
       const before = await this.readRel(path);
       if (opts.mustExist && before === null)
         throw new RuleViolation('NOT_FOUND', `${path} does not exist`);
-      const after = normalizeEol(compute(before === null ? null : normalizeEol(before)));
+      const after = normalizeEol(compute(before === null ? null : normalizeEol(before), path));
       checkWrite(
         { op, path, before, after, actor: opts.actor ?? 'agent', confirmation: opts.confirmation },
         this.cfg,
@@ -211,8 +212,8 @@ export class Vault {
   }
 
   write(path: string, content: string, summary: string): Promise<WriteResult> {
-    return this.mutate('write', path, summary, (before) =>
-      this.maintain(normalizeRel(path), normalizeEol(content), before === null),
+    return this.mutate('write', path, summary, (before, rel) =>
+      this.maintain(rel, normalizeEol(content), before === null),
     );
   }
 
@@ -221,20 +222,20 @@ export class Vault {
       'edit',
       path,
       summary,
-      (before) => {
+      (before, rel) => {
         const old = normalizeEol(oldText);
         const n = countOccurrences(before!, old);
         if (n !== 1) {
           throw new RuleViolation(
             'EDIT_NOT_UNIQUE',
             n === 0
-              ? `old_text was not found in ${path}; read the note and copy the exact text`
-              : `old_text occurs ${n} times in ${path}; include more surrounding text so it occurs once`,
+              ? `old_text was not found in ${rel}; read the note and copy the exact text`
+              : `old_text occurs ${n} times in ${rel}; include more surrounding text so it occurs once`,
           );
         }
         const i = before!.indexOf(old);
         const next = before!.slice(0, i) + normalizeEol(newText) + before!.slice(i + old.length);
-        return this.maintain(normalizeRel(path), next, false);
+        return this.maintain(rel, next, false);
       },
       { mustExist: true },
     );
@@ -245,12 +246,11 @@ export class Vault {
     text: string,
     opts: { summary: string; section?: string; confirmation?: string },
   ): Promise<WriteResult> {
-    const rel = normalizeRel(path);
     return this.mutate(
       'append',
-      rel,
+      path,
       opts.summary,
-      (before) => {
+      (before, rel) => {
         let block = normalizeEol(text).replace(/\n+$/, '');
         if (roleOf(rel, this.cfg) === 'approvedContext' && opts.confirmation?.trim()) {
           block += `\n${this.cfg.labels.confirmedBy.replace('{text}', oneLine(opts.confirmation))}`;

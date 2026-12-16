@@ -263,3 +263,19 @@ test('dot-dot paths that stay inside are judged by their real location', async (
   expect(await code(vault.move('wiki/../raw/fonte-x.md', '_lixeira', 's'))).toBe('RAW_IMMUTABLE');
   expect(await code(vault.move('wiki/./../tarefas.md', '_lixeira', 's'))).toBe('PROTECTED_FILE');
 });
+
+test('non-canonical spellings get the same server-side treatment', async () => {
+  await vault.append('wiki/../contexto-aprovado.md', '- Fato X.', {
+    summary: 's',
+    confirmation: 'confirmo X',
+  });
+  expect(file('contexto-aprovado.md')).toContain('> confirmado pelo usuário: "confirmo X"');
+  await vault.write(
+    'wiki/./projetos/../projetos/y.md',
+    WIKI_PAGE.replace('updated: 2026-12-01', 'updated: 2000-01-01'),
+    's',
+  );
+  expect(file('wiki/projetos/y.md')).toContain('updated: 2026-12-16');
+  await vault.write('ai/./rascunhos/z.md', 'texto\n', 's');
+  expect(file('ai/rascunhos/z.md')).toContain('status: rascunho');
+});
