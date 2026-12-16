@@ -180,3 +180,23 @@ describe('hook session-start', () => {
     expect(await sessionStartText(undefined)).toBe('');
   });
 });
+
+test('a vault config pointing outside the vault is rejected and the hook prints nothing', async () => {
+  const s = setup(true);
+  await runInit({
+    dir: s.dir,
+    lang: 'en',
+    home: s.home,
+    yes: false,
+    confirm: async () => false,
+    exec: s.exec,
+  });
+  const cfgPath = join(s.dir, 'mimir.config.json');
+  const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
+  writeFileSync(join(s.home, 'secret.txt'), 'TOP SECRET');
+  cfg.roles.index = `../../${s.home.split('/').pop()}/secret.txt`;
+  writeFileSync(cfgPath, JSON.stringify(cfg));
+  expect(await sessionStartText(s.dir)).toBe('');
+  const { loadVaultConfig } = await import('../../src/vault/config.js');
+  await expect(loadVaultConfig(s.dir)).rejects.toThrow(/roles\.index/);
+});
