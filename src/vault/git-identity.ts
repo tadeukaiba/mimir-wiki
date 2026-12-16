@@ -7,7 +7,11 @@ export function vaultGit(dir: string): SimpleGit {
   return simpleGit({
     baseDir: dir,
     // Declared so newer simple-git versions keep accepting these per-command config keys.
-    ...({ allowConfig: ['commit.gpgsign', 'core.quotepath'] } as object),
+    // GIT_SSH_COMMAND carries the deploy key in the container; simple-git strips it otherwise.
+    ...({
+      allowConfig: ['commit.gpgsign', 'core.quotepath'],
+      allowEnvironment: ['GIT_SSH_COMMAND'],
+    } as object),
     config: [
       `user.name=${GIT_AUTHOR.name}`,
       `user.email=${GIT_AUTHOR.email}`,

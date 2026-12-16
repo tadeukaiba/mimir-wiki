@@ -126,3 +126,22 @@ describe('GitSync', () => {
     expect(existsSync(join(dir, 'outro.md'))).toBe(true);
   });
 });
+
+test('GIT_SSH_COMMAND from the environment (the container deploy key) reaches git', async () => {
+  const { dir } = setup();
+  const marker = join(tempDir('mimir-ssh-'), 'used');
+  const prev = process.env.GIT_SSH_COMMAND;
+  process.env.GIT_SSH_COMMAND = `sh -c 'touch ${marker}; exit 1' --`;
+  try {
+    const g = new GitSync({
+      dir,
+      remote: 'ssh://git@example.invalid/vault.git',
+      pushIntervalSec: 300,
+    });
+    expect(await g.pushNow()).toBe('failed');
+    expect(existsSync(marker)).toBe(true);
+  } finally {
+    if (prev === undefined) delete process.env.GIT_SSH_COMMAND;
+    else process.env.GIT_SSH_COMMAND = prev;
+  }
+});
