@@ -111,6 +111,7 @@ export async function lint(
   }
 
   for (const f of files) {
+    if (roleOf(f, cfg) === 'schema') continue; // fixed vault file named by the config (SCHEMA.md)
     try {
       validateName(f, cfg);
     } catch (e) {

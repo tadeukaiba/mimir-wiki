@@ -73,6 +73,10 @@ test('overdue task is reported', () => {
   ]);
 });
 
+test('fixed vault files such as SCHEMA.md are not reported as bad names', () => {
+  expect(report.badNames).not.toContain('SCHEMA.md');
+});
+
 test('bad names and missing frontmatter are reported', () => {
   expect(report.badNames).toContain('wiki/pessoas/Sem Nome.md');
   expect(report.missingFrontmatter).toContainEqual({
