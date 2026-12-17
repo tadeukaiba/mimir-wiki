@@ -38,8 +38,9 @@ Feito nesta sessão (além das Tasks 1–14):
 1. **Aceitação no celular** (critérios 4 e 9), numa conversa nova: "o que eu tinha sobre o Mimir?" (deve citar `wiki/projetos/mimir.md`) e "o que eu tinha sobre agentes de finanças?" (deve citar `wiki/recursos/second-brains-e-agentes-de-financas.md`).
 2. **Investigar** o 400 isolado na 1ª requisição do claude.ai ao `/vault` (não bloqueia; o retry seguinte funciona).
 3. **Minors adiados:** aspas do caminho no comando do hook (`$`/crase); o commit do entrypoint ficou sem revisão automática de segurança (HTTP 429).
-4. Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code). Próxima versão leva o fix do lint (069a74e) e o README revisado.
-5. kaiba-auth: o Dockerfile ainda instala `git` (era só para a dependência via GitHub); pode sair.
+4. Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code). Próxima versão leva os fixes do lint (069a74e SCHEMA.md; 4c0c4bb CNPJ/CPF não são números sem data) e o README revisado.
+5. **Ideia de produto:** levar para os templates do `mimir-wiki` o padrão "dono do vault" (seção no topo do `index.md`, linha no "Para agentes" do SCHEMA, página da pessoa como índice curto + áreas). No vault do Tadeu funcionou bem em 2026-12-17.
+6. kaiba-auth: o Dockerfile ainda instala `git` (era só para a dependência via GitHub); pode sair.
 
 ## Contexto para Próxima Sessão
 
