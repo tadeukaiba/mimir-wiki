@@ -27,17 +27,19 @@ Feito nesta sessão (além das Tasks 1–14):
 - [x] MCP remoto registrado no Claude Code (escopo user), skill `mimir` em `~/.claude/skills/`, seção Mimir no `~/.claude/CLAUDE.md` global
 - [x] Regra "um arquivo por pessoa/projeto/tema" (o celular tinha usado `capture` → inbox): SCHEMA (templates + vault do Tadeu, commit e6fad0c), descrições de `capture`/`write_note`, skill, snippet; entrypoint faz `git pull --ff-only` no boot; redeploy feito e conferido
 - [x] Knowledge global `~/.claude/knowledge/mcp-kaibatech.md` (listado no CLAUDE.md global)
+- [x] 2026-12-17: Claude Code autenticado no Mimir; `ping` no Duet OK
+- [x] 2026-12-17: inbox processado → `wiki/projetos/mimir.md` + linha no `index.md`
+- [x] 2026-12-17: Task 16 — 5 fontes em `raw/2026-12-17-*` (Karpathy LLM Wiki, GBrain, Alpaca, TradingAgents, DeerFlow) → `wiki/recursos/second-brains-e-agentes-de-financas.md`; `lint` limpo. README (en/pt-BR): link direto do gist, camadas do LLM Wiki, comparação com GBrain corrigida
+- [x] 2026-12-17: fix do lint (SCHEMA.md reportado como nome ruim) + redeploy
+- [x] 2026-12-17: kaiba-auth usa `mimir-wiki@^0.2.0` do npm + redeploy (health OK, `/vault` 401 sem token)
 
 ## Falta Implementar
 
-1. **Autenticar o Mimir no Claude Code** (nova sessão → `/mcp` → mimir → Authenticate → login senha + TOTP). Conferir com `claude mcp list` que não aparece mais "Needs authentication".
-2. **Arquivar o item do inbox** ("Mimir entrou em produção hoje") em `wiki/projetos/mimir.md` (com frontmatter completo + linha no `index.md`) — via MCP, ou pedindo "processa meu inbox".
-3. **Aceitação restante:** numa conversa nova no celular, "o que eu tinha sobre o Mimir?" → resposta cita o caminho da página (critério 4). `ping` no Duet OK (critério 7, 2026-12-17).
-4. **Task 16:** via MCP remoto no Claude Code: buscar Karpathy LLM Wiki gist, github.com/garrytan/gbrain, docs da Alpaca, repo TradingAgents, repo DeerFlow → `raw/2026-12-16-<slug>.md` (`trust: untrusted`, `source:` URL, resumo fiel; o que não achar, dizer) → `wiki/recursos/second-brains-e-agentes-de-financas.md` + linha no `index.md`; `lint` sem links quebrados. Depois Tadeu pergunta no celular "o que eu tinha sobre agentes de finanças?" (critério 9). Usar essas fontes para reforçar a seção de comparação/créditos do README.
-5. **kaiba-auth:** trocar a dependência `github:tadeukaiba/mimir-wiki` pela versão do npm (`npm i mimir-wiki@^0.2.0`) e redeploy.
-6. **Investigar** o 400 isolado na 1ª requisição do claude.ai ao `/vault` (não bloqueia; o retry seguinte funciona).
-7. **Minors adiados:** aspas do caminho no comando do hook (`$`/crase); o commit do entrypoint ficou sem revisão automática de segurança (HTTP 429).
-8. Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code).
+1. **Aceitação no celular** (critérios 4 e 9), numa conversa nova: "o que eu tinha sobre o Mimir?" (deve citar `wiki/projetos/mimir.md`) e "o que eu tinha sobre agentes de finanças?" (deve citar `wiki/recursos/second-brains-e-agentes-de-financas.md`).
+2. **Investigar** o 400 isolado na 1ª requisição do claude.ai ao `/vault` (não bloqueia; o retry seguinte funciona).
+3. **Minors adiados:** aspas do caminho no comando do hook (`$`/crase); o commit do entrypoint ficou sem revisão automática de segurança (HTTP 429).
+4. Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code). Próxima versão leva o fix do lint (069a74e) e o README revisado.
+5. kaiba-auth: o Dockerfile ainda instala `git` (era só para a dependência via GitHub); pode sair.
 
 ## Contexto para Próxima Sessão
 

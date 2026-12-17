@@ -180,9 +180,12 @@ mudam — a cabeça fica.
 
 ## Inspiração e créditos
 
-- **Andrej Karpathy — LLM Wiki** ([gists dele](https://gist.github.com/karpathy)): o padrão
-  central — um wiki mantido por LLM, compilado na hora de anotar, com `index.md`, `log.md` só de
-  adição em formato parseável, lint periódico e respostas valiosas que viram páginas.
+- **Andrej Karpathy — [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)** (abril de 2026): o padrão central — um
+  wiki mantido por LLM, compilado na hora de anotar em vez de RAG na hora de perguntar, em três
+  camadas (fontes brutas imutáveis, o wiki, um arquivo de schema) e três operações (ingerir,
+  consultar, lint), com o catálogo `index.md`, `log.md` só de adição em formato parseável e respostas
+  valiosas que viram páginas. O `raw/`, as pastas do wiki e o `SCHEMA.md` do Mimir correspondem
+  uma a uma a essas camadas.
 - **[GBrain](https://github.com/garrytan/gbrain)**, do Garry Tan: links tipados no frontmatter e
   rótulo de confiança nas fontes, com conteúdo não confiável entregue ao modelo como dado, e não
   como instrução.
@@ -201,9 +204,11 @@ Resumo honesto; cada projeto tem pontos fortes que o Mimir não tenta igualar.
 - **Mem0** e **Supermemory** — camadas de memória baseadas em embeddings e APIs de recuperação,
   voltadas a quem constrói produtos. Melhores para busca semântica em escala; a memória fica nos
   armazenamentos deles, não em arquivos que você lê e versiona.
-- **GBrain** — um "cérebro" pessoal em Markdown que inspirou os links tipados e os rótulos de
-  confiança do Mimir. O Mimir foca em garantias: o que o agente pode ou não fazer com o seu passado
-  é código, não prompt.
+- **GBrain** — memória compartilhada entre agentes sobre Markdown, que inspirou os links tipados e
+  os rótulos de confiança do Mimir. Ele indexa as notas num banco (PGLite ou Postgres/pgvector), com
+  grafo de conhecimento tipado e busca vetorial híbrida opcional, então vai mais longe na busca. O
+  Mimir fica com arquivos puros e git, sem banco, e foca em garantias: o que o agente pode ou não
+  fazer com o seu passado é código, não prompt.
 
 Escolha o Mimir se quer uma memória pessoal legível para sempre e que um agente não consegue
 corromper em silêncio. Escolha os outros para busca semântica em escala ou produtos multiusuário.

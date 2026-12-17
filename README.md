@@ -178,9 +178,11 @@ the head stays.
 
 ## Inspiration and credits
 
-- **Andrej Karpathy — LLM Wiki** ([his gists](https://gist.github.com/karpathy)):
-  the core pattern — an LLM-maintained wiki compiled at write time, with `index.md`, an append-only
-  `log.md` in a parseable format, periodic lint, and valuable answers filed back as pages.
+- **Andrej Karpathy — [LLM Wiki](https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f)** (April 2026): the core pattern — an
+  LLM-maintained wiki compiled at write time instead of RAG at question time, in three layers
+  (immutable raw sources, the wiki, a schema file) with three operations (ingest, query, lint), an
+  `index.md` catalog, an append-only `log.md` in a parseable format, and valuable answers filed back
+  as pages. Mimir's `raw/`, wiki folders and `SCHEMA.md` map one-to-one onto those layers.
 - **[GBrain](https://github.com/garrytan/gbrain)** by Garry Tan: typed links in frontmatter and trust
   labels on sources, with untrusted content handed to the model as data rather than instructions.
 
@@ -198,8 +200,11 @@ Honest summary; each of these projects has strengths Mimir doesn't try to match.
 - **Mem0** and **Supermemory** — memory layers built around embeddings and retrieval APIs, aimed at
   developers building products. Better for large-scale semantic recall; the memory lives in their
   stores rather than in files you read and version yourself.
-- **GBrain** — a personal "brain" in Markdown that inspired Mimir's typed links and trust labels.
-  Mimir focuses on guarantees: what the agent may and may not do to your past is code, not prompt.
+- **GBrain** — shared agent memory over Markdown that inspired Mimir's typed links and trust
+  labels. It indexes your notes in a database (PGLite or Postgres/pgvector) with a typed knowledge
+  graph and optional hybrid vector search, so it goes further on retrieval. Mimir stays with plain
+  files and git, no database, and focuses on guarantees: what the agent may and may not do to your
+  past is code, not prompt.
 
 Choose Mimir if you want a personal memory that stays readable forever and that an agent cannot
 quietly corrupt. Choose the others for semantic retrieval at scale or multi-user products.
