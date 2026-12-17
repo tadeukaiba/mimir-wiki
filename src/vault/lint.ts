@@ -40,7 +40,11 @@ const withoutCode = (text: string) => text.replace(/```[\s\S]*?```/g, '').replac
 
 const stem = (p: string) => (p.split('/').pop() ?? p).replace(/\.md$/, '').toLowerCase();
 
-function isUndatedNumber(line: string): boolean {
+/** Brazilian document numbers (CNPJ, CPF) are identifiers, not quantities that need a date. */
+const DOCUMENT_ID = /\b\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}\b|\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
+
+function isUndatedNumber(raw: string): boolean {
+  const line = raw.replace(DOCUMENT_ID, '');
   if (ISO_DATE.test(line)) return false;
   if (MONEY_OR_PERCENT.test(line)) return true;
   for (const m of line.matchAll(BIG_NUMBER)) {

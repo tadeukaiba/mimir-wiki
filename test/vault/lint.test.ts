@@ -27,7 +27,7 @@ beforeAll(async () => {
     'wiki/pessoas/ana.md',
     page(
       'Ana',
-      'Trabalha no [[conexo-alpha]]. R$ 1.500 de saldo.\nR$ 2.000 em 2026-12-16.\nNasceu em 1990.',
+      'Trabalha no [[conexo-alpha]]. R$ 1.500 de saldo.\nR$ 2.000 em 2026-12-16.\nNasceu em 1990.\nCNPJ 33.595.906/0001-55, CPF 123.456.789-09.',
     ),
     's',
   );
@@ -65,6 +65,11 @@ test('"R$ 1.500 de saldo" without a date is reported, with 2026-12-16 it is not'
   expect(texts.some((t) => t.includes('R$ 1.500'))).toBe(true);
   expect(texts.some((t) => t.includes('R$ 2.000'))).toBe(false);
   expect(texts.some((t) => t.includes('1990'))).toBe(false);
+});
+
+test('document identifiers such as CNPJ and CPF are not undated numbers', () => {
+  const texts = report.undatedNumbers.map((u) => u.text);
+  expect(texts.some((t) => t.includes('CNPJ'))).toBe(false);
 });
 
 test('overdue task is reported', () => {
