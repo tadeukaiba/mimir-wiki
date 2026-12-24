@@ -1,6 +1,6 @@
 {
   "name": "mimir-wiki",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "An agent-maintained wiki that never rewrites your past: MCP memory server with integrity rules enforced in code.",
   "type": "module",
   "license": "MIT",
