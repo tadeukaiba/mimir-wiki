@@ -1,6 +1,6 @@
 # STATUS.md
 
-_Última atualização: 2026-12-17_
+_Última atualização: 2026-12-24_
 
 ## Plano Ativo
 
@@ -32,13 +32,14 @@ Feito nesta sessão (além das Tasks 1–14):
 - [x] 2026-12-17: Task 16 — 5 fontes em `raw/2026-12-17-*` (Karpathy LLM Wiki, GBrain, Alpaca, TradingAgents, DeerFlow) → `wiki/recursos/second-brains-e-agentes-de-financas.md`; `lint` limpo. README (en/pt-BR): link direto do gist, camadas do LLM Wiki, comparação com GBrain corrigida
 - [x] 2026-12-17: fix do lint (SCHEMA.md reportado como nome ruim) + redeploy
 - [x] 2026-12-17: kaiba-auth usa `mimir-wiki@^0.2.0` do npm + redeploy (health OK, `/vault` 401 sem token)
+- [x] 2026-12-24: `update_task` ganhou `cancel` (`- [-] … ❌ data (motivo)`, motivo obrigatório; pedido da sessão do repo `vps`). checkTasks: linhas fechadas (`[x]`/`[-]`) não mudam mais, nem para reabrir. Deploy feito e conferido; a tarefa do backup off-site do restic foi cancelada no vault (commit e1ae23e no kaiba-vault)
 
 ## Falta Implementar
 
 1. **Aceitação no celular** (critérios 4 e 9), numa conversa nova: "o que eu tinha sobre o Mimir?" (deve citar `wiki/projetos/mimir.md`) e "o que eu tinha sobre agentes de finanças?" (deve citar `wiki/recursos/second-brains-e-agentes-de-financas.md`).
 2. **Investigar** o 400 isolado na 1ª requisição do claude.ai ao `/vault` (não bloqueia; o retry seguinte funciona).
 3. **Minors adiados:** aspas do caminho no comando do hook (`$`/crase); o commit do entrypoint ficou sem revisão automática de segurança (HTTP 429).
-4. Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code). Próxima versão leva os fixes do lint (069a74e SCHEMA.md; 4c0c4bb CNPJ/CPF não são números sem data) e o README revisado.
+4. A próxima versão no npm leva também o `cancel` de tarefas (já em produção na VPS). Publicar pelo GitHub Actions com trusted publishing (OIDC) para não depender de `npm publish` manual com 2FA no navegador (o 2FA da conta é passkey: `npm publish --auth-type=web` num terminal interativo; não funciona via `!` no Claude Code). Próxima versão leva os fixes do lint (069a74e SCHEMA.md; 4c0c4bb CNPJ/CPF não são números sem data) e o README revisado.
 5. **Ideia de produto:** levar para os templates do `mimir-wiki` o padrão "dono do vault" (seção no topo do `index.md`, linha no "Para agentes" do SCHEMA, página da pessoa como índice curto + áreas). No vault do Tadeu funcionou bem em 2026-12-17.
 6. kaiba-auth: o Dockerfile ainda instala `git` (era só para a dependência via GitHub); pode sair.
 
