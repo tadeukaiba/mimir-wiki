@@ -41,7 +41,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const oneLine = (s: string) =>
   s
-    .replace(/\s*\n\s*/g, ' ')
+    .replace(/\s*[\r\n\u2028\u2029]+\s*/g, ' ')
     .replace(/\|/g, '/')
     .trim();
 

@@ -162,7 +162,11 @@ describe('Vault', () => {
     expect(await code(vault.updateTask({ action: 'cancel', match: 'backup', reason: '  ' }))).toBe(
       'NOT_FOUND',
     );
-    await vault.updateTask({ action: 'cancel', match: 'backup', reason: 'adiado\nver [[vps]]' });
+    await vault.updateTask({
+      action: 'cancel',
+      match: 'backup',
+      reason: 'adiado\rver\u2028[[vps]]',
+    });
     expect(file('tarefas.md')).toContain(
       '- [-] backup off-site 📅 2026-12-20 ❌ 2026-12-16 (adiado ver [[vps]])\n',
     );

@@ -185,6 +185,61 @@ describe('checkWrite', () => {
       'TASK_REMOVED',
     ],
     [
+      'cancelling with an empty reason',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: TASKS,
+        after: TASKS.replace('- [ ] ligar para Ana', '- [-] ligar para Ana ❌ 2026-12-24 ( )'),
+      },
+      'TASK_REMOVED',
+    ],
+    [
+      'rewriting the reason of a cancelled line',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: `${TASKS}- [-] velha ❌ 2026-12-24 (x)\n`,
+        after: `${TASKS}- [-] velha ❌ 2026-12-24 (outro)\n`,
+      },
+      'TASK_REMOVED',
+    ],
+    [
+      'reopening a done line',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: `${TASKS}- [x] feita ✅ 2026-12-20\n`,
+        after: `${TASKS}- [ ] feita\n`,
+      },
+      'TASK_REMOVED',
+    ],
+    [
+      'a ❌ suffix on an open line does not hide a rewrite',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: TASKS,
+        after: TASKS.replace('- [ ] ligar para Ana', '- [ ] ligar para Ana ❌ 2026-12-24 (x)'),
+      },
+      'TASK_REMOVED',
+    ],
+    [
+      'appending text after an existing done line keeps it',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: `${TASKS}- [x] feita ✅ 2026-12-20\n`,
+        after: `${TASKS}- [x] feita ✅ 2026-12-20\n- [ ] nova\n`,
+      },
+      undefined,
+    ],
+    [
       'dropping a cancelled line',
       {
         ...agent,

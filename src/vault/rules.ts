@@ -17,7 +17,8 @@ export type WriteInput = {
 
 const TASK_LINE = /^\s*- \[( |x|X|-)\] /;
 const DONE_SUFFIX = / ✅ \d{4}-\d{2}-\d{2}\s*$/;
-const CANCEL_SUFFIX = / ❌ \d{4}-\d{2}-\d{2}(?: \(.*\))?\s*$/;
+/** An agent-written cancellation must carry a non-empty reason. */
+const CANCEL_SUFFIX = / ❌ \d{4}-\d{2}-\d{2} \(\s*\S.*\)\s*$/;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -64,25 +65,58 @@ function checkHistory(path: string, before: string, after: string, cfg: VaultCon
   }
 }
 
-const taskKey = (line: string) =>
-  line.replace(TASK_LINE, '').replace(CANCEL_SUFFIX, '').replace(DONE_SUFFIX, '').trim();
+/**
+ * The text an open task keeps when it is closed. A suffix is stripped only for the
+ * marker it belongs to (`[x]` + ✅, `[-]` + ❌ date (reason)); a `[-]` line without a
+ * well-formed reason keeps its whole text and so matches no open task.
+ */
+function closedKey(line: string): string {
+  const mark = TASK_LINE.exec(line)?.[1];
+  const body = line.replace(TASK_LINE, '');
+  if (mark === 'x' || mark === 'X') return body.replace(DONE_SUFFIX, '').trim();
+  if (mark === '-')
+    return CANCEL_SUFFIX.test(body) ? body.replace(CANCEL_SUFFIX, '').trim() : `\0${body}`;
+  return body.trim();
+}
 
+const isOpenLine = (line: string) => TASK_LINE.exec(line)?.[1] === ' ';
+
+function take(pool: Map<string, number>, k: string): boolean {
+  const n = pool.get(k) ?? 0;
+  if (n === 0) return false;
+  pool.set(k, n - 1);
+  return true;
+}
+
+/**
+ * Task lines never disappear. A closed line (`[x]`/`[-]`) stays exactly as it is;
+ * an open line stays open or becomes `[x] … ✅ date` / `[-] … ❌ date (reason)` with
+ * the same text.
+ */
 function checkTasks(path: string, before: string, after: string): void {
-  const remaining = new Map<string, number>();
-  for (const l of normalizeEol(after).split('\n')) {
-    if (TASK_LINE.test(l)) remaining.set(taskKey(l), (remaining.get(taskKey(l)) ?? 0) + 1);
+  const beforeTasks = normalizeEol(before)
+    .split('\n')
+    .filter((l) => TASK_LINE.test(l));
+  const afterTasks = normalizeEol(after)
+    .split('\n')
+    .filter((l) => TASK_LINE.test(l));
+  const exact = new Map<string, number>();
+  for (const l of afterTasks) exact.set(l.trimEnd(), (exact.get(l.trimEnd()) ?? 0) + 1);
+  const fail = (l: string, closed: boolean) =>
+    new RuleViolation(
+      'TASK_REMOVED',
+      closed
+        ? `Closed task lines in ${path} never change: ${JSON.stringify(l.trim())} was changed or removed.`
+        : `Task lines in ${path} never disappear: ${JSON.stringify(l.trim())} is missing. Close tasks with update_task (complete, or cancel with a reason) instead; the task text is never rewritten.`,
+    );
+  // Closed lines first, by exact text; what is left can absorb the open ones.
+  for (const l of beforeTasks) {
+    if (!isOpenLine(l) && !take(exact, l.trimEnd())) throw fail(l, true);
   }
-  for (const l of normalizeEol(before).split('\n')) {
-    if (!TASK_LINE.test(l)) continue;
-    const k = taskKey(l);
-    const n = remaining.get(k) ?? 0;
-    if (n === 0) {
-      throw new RuleViolation(
-        'TASK_REMOVED',
-        `Task lines in ${path} never disappear: ${JSON.stringify(l.trim())} is missing. Close tasks with update_task (complete, or cancel with a reason) instead; the task text is never rewritten.`,
-      );
-    }
-    remaining.set(k, n - 1);
+  const pool = new Map<string, number>();
+  for (const [l, n] of exact) if (n > 0) pool.set(closedKey(l), (pool.get(closedKey(l)) ?? 0) + n);
+  for (const l of beforeTasks) {
+    if (isOpenLine(l) && !take(pool, closedKey(l))) throw fail(l, false);
   }
 }
 

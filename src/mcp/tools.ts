@@ -230,6 +230,7 @@ export function registerTools(server: McpServer, vault: Vault): void {
           .describe('Words that identify exactly one open task (complete, cancel).'),
         reason: z
           .string()
+          .max(500)
           .optional()
           .describe('Why the task will not be done (cancel; required). Kept on the task line.'),
       },

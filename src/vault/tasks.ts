@@ -47,6 +47,6 @@ export function parseTasks(text: string): Task[] {
 }
 
 export function formatTask(text: string, due?: string): string {
-  const t = text.replace(/\s*\n\s*/g, ' ').trim();
+  const t = text.replace(/\s*[\r\n\u2028\u2029]+\s*/g, ' ').trim();
   return `- [ ] ${t}${due ? ` 📅 ${due}` : ''}`;
 }
