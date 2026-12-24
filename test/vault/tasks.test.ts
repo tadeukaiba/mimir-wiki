@@ -11,6 +11,20 @@ test('parseTasks reads open and done tasks with due dates', () => {
   ]);
 });
 
+test('parseTasks reads cancelled tasks with their reason', () => {
+  const text = '- [-] backup off-site 📅 2026-12-30 ❌ 2026-12-24 (adiado: ver [[vps]])\n';
+  expect(parseTasks(text)).toEqual([
+    {
+      line: 1,
+      done: false,
+      cancelled: true,
+      text: 'backup off-site',
+      due: '2026-12-30',
+      reason: 'adiado: ver [[vps]]',
+    },
+  ]);
+});
+
 test('formatTask', () => {
   expect(formatTask('a\nb', '2026-12-20')).toBe('- [ ] a b 📅 2026-12-20');
   expect(formatTask('a')).toBe('- [ ] a');

@@ -15,8 +15,9 @@ export type WriteInput = {
   confirmation?: string;
 };
 
-const TASK_LINE = /^\s*- \[( |x|X)\] /;
+const TASK_LINE = /^\s*- \[( |x|X|-)\] /;
 const DONE_SUFFIX = / ✅ \d{4}-\d{2}-\d{2}\s*$/;
+const CANCEL_SUFFIX = / ❌ \d{4}-\d{2}-\d{2}(?: \(.*\))?\s*$/;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -63,7 +64,8 @@ function checkHistory(path: string, before: string, after: string, cfg: VaultCon
   }
 }
 
-const taskKey = (line: string) => line.replace(TASK_LINE, '').replace(DONE_SUFFIX, '').trim();
+const taskKey = (line: string) =>
+  line.replace(TASK_LINE, '').replace(CANCEL_SUFFIX, '').replace(DONE_SUFFIX, '').trim();
 
 function checkTasks(path: string, before: string, after: string): void {
   const remaining = new Map<string, number>();
@@ -77,7 +79,7 @@ function checkTasks(path: string, before: string, after: string): void {
     if (n === 0) {
       throw new RuleViolation(
         'TASK_REMOVED',
-        `Task lines in ${path} never disappear: ${JSON.stringify(l.trim())} is missing. Complete tasks with update_task instead.`,
+        `Task lines in ${path} never disappear: ${JSON.stringify(l.trim())} is missing. Close tasks with update_task (complete, or cancel with a reason) instead; the task text is never rewritten.`,
       );
     }
     remaining.set(k, n - 1);

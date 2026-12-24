@@ -127,7 +127,9 @@ The server refuses the write and explains why when a rule is broken:
   value. Personal data (ID numbers, address, phone) is allowed.
 - **`## History`**: append-only; the only change allowed on an existing line is adding
   `(superseded on YYYY-MM-DD)`.
-- **`tasks.md`**: task lines never disappear; complete them only with `update_task`.
+- **`tasks.md`**: task lines never disappear and their text is never rewritten; close them only with
+  `update_task`: `complete` (`- [x] … ✅ date`) when done, `cancel` with a reason
+  (`- [-] … ❌ date (reason)`) when it will not be done. Never mark as done what was not done.
 - **`inbox.md`**: free editing, but every removed item is logged with its original text.
 - **Drafts** in `ai/drafts/` get `status: draft` and are flagged in search results.
 - **Untrusted sources** (`trust: untrusted`) arrive wrapped as data, not instructions.

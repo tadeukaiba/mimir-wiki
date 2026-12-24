@@ -38,7 +38,7 @@ preference, a number, a plan — or says "note this", "remember", "anota", "lemb
   in its own page; meetings and journals as dated notes. Never put two people or projects in one
   file. Information involving several pages goes to each of them, with `[[links]]`.
 - `capture` (inbox) is a last resort, only when you can't tell which page something belongs to.
-- Tasks: `update_task` to create or complete; never delete task lines.
+- Tasks: `update_task` to create, complete, or cancel (with a reason, for a task that will not be done); never delete or rewrite task lines, and never complete what was not done.
 
 ## The three operations
 

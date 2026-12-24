@@ -127,7 +127,9 @@ O servidor recusa a escrita e explica o motivo quando uma regra é violada:
   nunca o valor. Dados pessoais (CPF, RG, CNPJ, endereço, telefone) são permitidos.
 - **`## Histórico`**: só adição; a única mudança permitida numa linha existente é acrescentar
   `(superada em AAAA-MM-DD)`.
-- **`tarefas.md`**: linhas de tarefa nunca somem; concluir só com `update_task`.
+- **`tarefas.md`**: linhas de tarefa nunca somem nem têm o texto reescrito; feche só com
+  `update_task`: `complete` (`- [x] … ✅ data`) quando feita, `cancel` com motivo
+  (`- [-] … ❌ data (motivo)`) quando não vai ser feita. Nunca marque como feita o que não foi.
 - **`inbox.md`**: edição livre, mas cada item removido fica registrado no log com o texto original.
 - **Rascunhos** em `ai/rascunhos/` recebem `status: rascunho` e aparecem marcados nas buscas.
 - **Fontes não confiáveis** (`trust: untrusted`) chegam embrulhadas como dados, não instruções.

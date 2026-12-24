@@ -16,7 +16,7 @@ import {
   validateName,
 } from './paths.js';
 import { checkWrite, removedInboxItems, type WriteOp } from './rules.js';
-import { formatTask, parseTasks, type Task } from './tasks.js';
+import { formatTask, isOpen, parseTasks, type Task } from './tasks.js';
 import type { VaultConfig } from './types.js';
 import { Mutex } from './mutex.js';
 import { lint, type LintReport } from './lint.js';
@@ -31,7 +31,9 @@ export type ReadResult = {
   missing?: boolean;
 };
 export type TaskOp =
-  { action: 'create'; text: string; due?: string } | { action: 'complete'; match: string };
+  | { action: 'create'; text: string; due?: string }
+  | { action: 'complete'; match: string }
+  | { action: 'cancel'; match: string; reason: string };
 
 export type VaultOptions = { git?: GitSync; tz?: string; now?: () => Date };
 
@@ -349,7 +351,7 @@ export class Vault {
     const text = (await this.readRel(this.cfg.roles.tasks)) ?? '';
     return parseTasks(text).filter(
       (t) =>
-        (opts.includeDone || !t.done) &&
+        (opts.includeDone || isOpen(t)) &&
         (!opts.dueBefore || (t.due !== undefined && t.due < opts.dueBefore)),
     );
   }
@@ -374,15 +376,21 @@ export class Vault {
         { actor: 'server' },
       );
     }
+    const reason = op.action === 'cancel' ? oneLine(op.reason ?? '') : '';
+    if (op.action === 'cancel' && !reason) {
+      return Promise.reject(
+        new RuleViolation('NOT_FOUND', '"reason" is required to cancel a task'),
+      );
+    }
     return this.mutate(
       'task',
       rel,
-      `complete: ${oneLine(op.match)}`,
+      `${op.action}: ${oneLine(op.match)}${reason ? ` (${reason})` : ''}`,
       (before) => {
         const lines = (before ?? '').split('\n');
         const needle = op.match.toLowerCase();
         const hits = parseTasks(before ?? '').filter(
-          (t) => !t.done && t.text.toLowerCase().includes(needle),
+          (t) => isOpen(t) && t.text.toLowerCase().includes(needle),
         );
         if (hits.length === 0)
           throw new RuleViolation('NOT_FOUND', `No open task matches ${JSON.stringify(op.match)}`);
@@ -393,7 +401,10 @@ export class Vault {
           );
         }
         const i = hits[0].line - 1;
-        lines[i] = `${lines[i].replace('- [ ]', '- [x]').trimEnd()} ✅ ${this.today()}`;
+        lines[i] =
+          op.action === 'cancel'
+            ? `${lines[i].replace('- [ ]', '- [-]').trimEnd()} ❌ ${this.today()} (${reason})`
+            : `${lines[i].replace('- [ ]', '- [x]').trimEnd()} ✅ ${this.today()}`;
         return lines.join('\n');
       },
       { actor: 'server', mustExist: true },

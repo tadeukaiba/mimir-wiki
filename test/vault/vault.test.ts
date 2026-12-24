@@ -156,6 +156,34 @@ describe('Vault', () => {
     );
   });
 
+  test('updateTask cancel yields "- [-] … ❌ <today> (reason)" and closes the task', async () => {
+    await vault.updateTask({ action: 'create', text: 'backup off-site', due: '2026-12-20' });
+    await vault.updateTask({ action: 'create', text: 'pagar boleto' });
+    expect(await code(vault.updateTask({ action: 'cancel', match: 'backup', reason: '  ' }))).toBe(
+      'NOT_FOUND',
+    );
+    await vault.updateTask({ action: 'cancel', match: 'backup', reason: 'adiado\nver [[vps]]' });
+    expect(file('tarefas.md')).toContain(
+      '- [-] backup off-site 📅 2026-12-20 ❌ 2026-12-16 (adiado ver [[vps]])\n',
+    );
+    expect((await vault.listTasks()).map((t) => t.text)).toEqual(['pagar boleto']);
+    expect(await vault.listTasks({ includeDone: true })).toContainEqual(
+      expect.objectContaining({
+        cancelled: true,
+        text: 'backup off-site',
+        reason: 'adiado ver [[vps]]',
+      }),
+    );
+    expect(
+      await code(vault.updateTask({ action: 'cancel', match: 'backup', reason: 'de novo' })),
+    ).toBe('NOT_FOUND');
+    expect(await code(vault.updateTask({ action: 'complete', match: 'backup' }))).toBe('NOT_FOUND');
+    await vault.updateTask({ action: 'complete', match: 'boleto' });
+    expect(await code(vault.updateTask({ action: 'cancel', match: 'boleto', reason: 'x' }))).toBe(
+      'NOT_FOUND',
+    );
+  });
+
   test('listTasks filters by due date', async () => {
     await vault.updateTask({ action: 'create', text: 'a', due: '2026-12-10' });
     await vault.updateTask({ action: 'create', text: 'b', due: '2026-12-30' });

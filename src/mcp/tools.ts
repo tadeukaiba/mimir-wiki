@@ -186,7 +186,7 @@ export function registerTools(server: McpServer, vault: Vault): void {
   server.registerTool(
     'list_tasks',
     {
-      description: `List tasks from ${roles.tasks} (open ones by default). Use when the user asks what is pending or due.`,
+      description: `List tasks from ${roles.tasks} (open ones by default; include_done also lists done [x] and cancelled [-] ones). Use when the user asks what is pending or due.`,
       inputSchema: {
         due_before: z
           .string()
@@ -205,7 +205,7 @@ export function registerTools(server: McpServer, vault: Vault): void {
           tasks
             .map(
               (t) =>
-                `${t.done ? '[x]' : '[ ]'} ${t.text}${t.due ? ` 📅 ${t.due}` : ''} (line ${t.line})`,
+                `${t.cancelled ? '[-]' : t.done ? '[x]' : '[ ]'} ${t.text}${t.due ? ` 📅 ${t.due}` : ''}${t.cancelled ? ` ❌${t.reason ? ` (${t.reason})` : ''}` : ''} (line ${t.line})`,
             )
             .join('\n'),
         );
@@ -215,9 +215,9 @@ export function registerTools(server: McpServer, vault: Vault): void {
   server.registerTool(
     'update_task',
     {
-      description: `Create a task or mark one done in ${roles.tasks}. Tasks are never deleted; completing adds ✅ and the date.`,
+      description: `Create a task, mark one done, or cancel one in ${roles.tasks}. Tasks are never deleted or rewritten: complete turns "- [ ]" into "- [x]" and adds ✅ and the date; cancel (for a task that will not be done: dropped, postponed indefinitely, superseded) turns it into "- [-]" and adds ❌, the date and the reason. Never mark a task done that was not done.`,
       inputSchema: {
-        action: z.enum(['create', 'complete']),
+        action: z.enum(['create', 'complete', 'cancel']),
         text: z.string().optional().describe('Task text (create).'),
         due: z
           .string()
@@ -227,10 +227,14 @@ export function registerTools(server: McpServer, vault: Vault): void {
         match: z
           .string()
           .optional()
-          .describe('Words that identify exactly one open task (complete).'),
+          .describe('Words that identify exactly one open task (complete, cancel).'),
+        reason: z
+          .string()
+          .optional()
+          .describe('Why the task will not be done (cancel; required). Kept on the task line.'),
       },
     },
-    ({ action, text, due, match }) =>
+    ({ action, text, due, match, reason }) =>
       guarded(async () => {
         if (action === 'create') {
           if (!text?.trim())
@@ -238,7 +242,12 @@ export function registerTools(server: McpServer, vault: Vault): void {
           return written(await vault.updateTask({ action, text, due }));
         }
         if (!match?.trim())
-          throw new RuleViolation('NOT_FOUND', '"match" is required to complete a task');
+          throw new RuleViolation('NOT_FOUND', `"match" is required to ${action} a task`);
+        if (action === 'cancel') {
+          if (!reason?.trim())
+            throw new RuleViolation('NOT_FOUND', '"reason" is required to cancel a task');
+          return written(await vault.updateTask({ action, match, reason }));
+        }
         return written(await vault.updateTask({ action, match }));
       }),
   );

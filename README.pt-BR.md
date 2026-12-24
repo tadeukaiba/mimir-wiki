@@ -104,7 +104,7 @@ Detalhes: [docs/integrity-rules.md](docs/integrity-rules.md) (em inglês).
 | `edit_note`                  | Troca um trecho exato que aparece uma vez                                                      |
 | `append`                     | Acrescenta ao fim de uma nota ou de uma seção                                                  |
 | `capture`                    | "Anota isso": linha com data e hora no inbox                                                   |
-| `list_tasks` / `update_task` | Lista, cria e conclui tarefas                                                                  |
+| `list_tasks` / `update_task` | Lista, cria, conclui e cancela tarefas                                                         |
 | `move_note`                  | Renomeia/move; único caminho para a lixeira                                                    |
 | `lint`                       | Links quebrados, órfãs, páginas fora do índice, números sem data, tarefas paradas, nomes ruins |
 

@@ -140,6 +140,15 @@ describe('MCP server', () => {
       (await call('update_task', { action: 'complete', match: 'boleto' })).isError,
     ).toBeFalsy();
     expect(text(await call('list_tasks', { include_done: true }))).toContain('[x]');
+    await call('update_task', { action: 'create', text: 'backup off-site' });
+    expect((await call('update_task', { action: 'cancel', match: 'backup' })).isError).toBe(true);
+    expect(
+      (await call('update_task', { action: 'cancel', match: 'backup', reason: 'adiado' })).isError,
+    ).toBeFalsy();
+    expect(text(await call('list_tasks', {}))).not.toContain('backup');
+    expect(text(await call('list_tasks', { include_done: true }))).toContain(
+      '[-] backup off-site ❌ (adiado)',
+    );
     await call('write_note', { path: 'wiki/projetos/conexo.md', content: WIKI_PAGE, summary: 's' });
     expect(text(await call('search', { query: 'postgres' }))).toContain('wiki/projetos/conexo.md:');
     expect(

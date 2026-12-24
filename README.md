@@ -103,7 +103,7 @@ Details: [docs/integrity-rules.md](docs/integrity-rules.md).
 | `edit_note`                  | Replace an exact snippet that occurs once                                                    |
 | `append`                     | Append to a note or to the end of a named section                                            |
 | `capture`                    | "Note this": timestamped line in the inbox                                                   |
-| `list_tasks` / `update_task` | List, create and complete tasks                                                              |
+| `list_tasks` / `update_task` | List, create, complete and cancel tasks                                                      |
 | `move_note`                  | Rename/move; the only path to the trash                                                      |
 | `lint`                       | Broken links, orphans, pages missing from the index, undated numbers, stale tasks, bad names |
 

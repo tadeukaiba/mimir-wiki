@@ -157,6 +157,45 @@ describe('checkWrite', () => {
       undefined,
     ],
     [
+      'cancelling it as - [-] … ❌ date (reason)',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: TASKS,
+        after: TASKS.replace(
+          '- [ ] ligar para Ana',
+          '- [-] ligar para Ana ❌ 2026-12-24 (desisti)',
+        ),
+      },
+      undefined,
+    ],
+    [
+      'cancelling while rewriting the text',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: TASKS,
+        after: TASKS.replace(
+          '- [ ] ligar para Ana',
+          '- [-] ligar para Bia ❌ 2026-12-24 (desisti)',
+        ),
+      },
+      'TASK_REMOVED',
+    ],
+    [
+      'dropping a cancelled line',
+      {
+        ...agent,
+        op: 'edit',
+        path: 'tarefas.md',
+        before: `${TASKS}- [-] velha ❌ 2026-12-24 (x)\n`,
+        after: TASKS,
+      },
+      'TASK_REMOVED',
+    ],
+    [
       'server may rewrite tasks',
       { actor: 'server', op: 'task', path: 'tarefas.md', before: TASKS, after: '# Tarefas\n' },
       undefined,

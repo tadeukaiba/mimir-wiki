@@ -5,7 +5,7 @@ import { clockParts } from './clock.js';
 import { RuleViolation } from './errors.js';
 import { normalizeEol, parseNote } from './markdown.js';
 import { roleOf, validateName } from './paths.js';
-import { parseTasks } from './tasks.js';
+import { isOpen, parseTasks } from './tasks.js';
 import type { VaultConfig } from './types.js';
 
 export type LintReport = {
@@ -128,7 +128,7 @@ export async function lint(
   const taskLines = tasksText.split('\n');
   const git = simpleGit(root);
   const isRepo = await git.checkIsRepo().catch(() => false);
-  for (const t of parseTasks(tasksText).filter((x) => !x.done)) {
+  for (const t of parseTasks(tasksText).filter(isOpen)) {
     if (t.due && t.due < today) {
       report.staleTasks.push({ line: t.line, text: t.text, reason: 'overdue' });
       continue;

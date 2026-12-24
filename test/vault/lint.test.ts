@@ -34,6 +34,8 @@ beforeAll(async () => {
   await vault.write('wiki/conceitos/solta.md', page('Solta', 'Ninguém me liga.'), 's');
   await vault.edit('index.md', '## Projetos\n', '## Projetos\n\n- [[conexo]] — projeto\n', 's');
   await vault.updateTask({ action: 'create', text: 'vencida', due: '2026-12-01' });
+  await vault.updateTask({ action: 'create', text: 'abandonada', due: '2026-12-01' });
+  await vault.updateTask({ action: 'cancel', match: 'abandonada', reason: 'não vale mais' });
   await vault.updateTask({ action: 'create', text: 'futura', due: '2026-12-30' });
   writeFileSync(join(dir, 'wiki', 'pessoas', 'Sem Nome.md'), 'x');
   report = await vault.lint();
